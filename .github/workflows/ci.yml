@@ -1,4 +1,4 @@
-name: CI
+name: CI and GitHub Pages
 
 on:
   push:
@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  pages: read
 
 env:
   VITE_BASE_PATH: /atoms-clone-demo/
@@ -23,9 +24,6 @@ jobs:
   quality:
     name: Full verification and Pages artifact
     runs-on: ubuntu-24.04
-    permissions:
-      actions: read
-      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -114,3 +112,57 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
           retention-days: 7
+
+  prepare-pages:
+    name: Prepare approved Pages artifact
+    runs-on: ubuntu-24.04
+    needs: [quality, browser]
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download verified build artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: production-dist
+          path: dist
+
+      - name: Recheck Pages bundle
+        env:
+          PAGES_BASE_PATH: /atoms-clone-demo/
+        run: node scripts/verify-pages-build.mjs
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy GitHub Pages (manual approval)
+    runs-on: ubuntu-24.04
+    needs: prepare-pages
+    permissions:
+      contents: read
+      id-token: write
+      pages: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+      - name: Verify published Pages deployment
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/verify-pages-deployment.mjs

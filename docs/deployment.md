@@ -23,7 +23,7 @@ Deploy job 使用 `github-pages` Environment。要强制人工批准：
 
 之后每次 `main` 的 CI 完整成功并准备好 Pages artifact 后，Deploy job 会进入 Waiting for approval，审批后才执行线上发布和健康检查。
 
-CI workflow 同时包含质量门禁和 Playwright smoke job；任一 job 失败时整个 CI conclusion 为 failure，Deploy workflow 不会启动。
+单一 workflow 同时包含质量门禁、Playwright smoke、Pages prepare 和 Deploy。`deploy` job 依赖 `quality`、`smoke`、`prepare-pages` 全部成功。
 
 ## 可复现构建
 
@@ -43,11 +43,13 @@ pnpm verify:pages
 
 ## CI 与发布顺序
 
-1. `ci.yml` 在 `main` push 或手动触发时运行 `pnpm verify` 和浏览器烟测。
-2. CI 随后准备并验证 Pages 产物，只有通过后才上传 `production-dist`。
-3. `deploy.yml` 仅在整个 CI run 成功后触发，并限定 `main`、同仓库和成功结论。
-4. Deploy 按 CI run ID 下载同一 SHA 的 artifact，不重新构建。
-5. 下载后再次检查产物，经 `configure-pages`、`upload-pages-artifact` 上传并部署到 GitHub Pages。
+所有步骤都位于 `.github/workflows/ci.yml`：
+
+1. `quality` 运行 `pnpm verify`，准备并验证 Pages 产物，上传 `production-dist`。
+2. `browser` 安装 Chromium 并运行完整 Playwright smoke。
+3. `prepare-pages` 仅在 `main` 上依赖前两个 job 成功，下载同一 run 的 artifact，再执行 `configure-pages` 和 `upload-pages-artifact`。
+4. `deploy` 使用 `github-pages` Environment，等待 Required reviewers 批准。
+5. 审批通过后执行 `deploy-pages`。
 6. 部署完成后检查首页、静态资源、`/atoms-clone-demo/ai-agents` 的 SPA 回退和 `404.html`。
 
 需要重新发布当前 `main` 时，在 Actions 中手动运行 CI；不要绕过 CI 直接运行构建。
@@ -73,10 +75,10 @@ Vite 为 JS、CSS 生成内容哈希文件名，可长期缓存；`index.html` �
 | 深层路由刷新空白                 | `dist/404.html` 是否存在且与 `index.html` 一致                    | 运行 `pnpm build:pages`；检查 Pages 传播             |
 | 发布内容仍是旧版本               | Deploy 使用的 CI run、commit SHA、浏览器缓存                      | 对比 run SHA；硬刷新；从 main 重新触发 CI            |
 | Service Worker 或 Mock API 失败  | `/atoms-clone-demo/mockServiceWorker.js`、作用域、浏览器旧 worker | 确认 worker 200；注销旧 Service Worker 后刷新        |
-| CI 成功但未发布                  | Deploy 的 job 条件、workflow_run 事件、同仓库 head branch         | 确认 CI 由 main push 或 main 手动触发                |
+| 全部检查成功但未发布             | `github-pages` 是否等待 Required reviewers                        | 在 Actions run 中批准 Deploy job                     |
 | 部署后健康检查失败               | 首页、入口资源、`404.html` 与传播时间                             | 保留失败 run 日志；修复后重新部署，不标记为成功      |
 | Playwright 提示 Ubuntu 26 不支持 | Runner 是否使用 `ubuntu-latest`，Playwright 版本支持矩阵          | 固定 workflow 到 `ubuntu-24.04`，不要依赖滚动 latest |
 
 ## 验证边界
 
-本地验证只能证明构建产物和回退文件正确；线上结果以 `deploy.yml` 的 Deploy job 和发布后健康检查为准。未实际运行远端工作流时，不得把配置提交描述为“已发布成功”。
+本地验证只能证明构建产物和回退文件正确；线上结果以 `.github/workflows/ci.yml` 的 deploy job 和发布后健康检查为准。未实际运行远端工作流时，不得把配置提交描述为“已发布成功”。

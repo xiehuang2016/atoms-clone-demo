@@ -59,7 +59,7 @@ CI workflow 包含：
 - `Full verification and Pages artifact`
 - `Playwright smoke tests`
 
-任一 job 失败都会使整个 CI run 失败，Deploy workflow 不会执行。
+单一 workflow 中的 `deploy` job 依赖 `quality`、Playwright smoke 和 `prepare-pages` 全部成功；任一前置 job 失败时不会进入部署。
 
 如需部署前人工批准，在：
 

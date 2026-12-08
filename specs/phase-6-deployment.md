@@ -43,7 +43,7 @@ permissions:
 
 ## Deploy
 
-仅在 `main` 的完整 CI push run 成功，或手动触发时部署。CI 必须同时通过质量门禁和 Playwright smoke。
+CI 与 Deploy 位于同一个 workflow。仅在 `main` push 或手动触发时，`quality` 和 Playwright smoke 都成功后，`prepare-pages` 与需要环境批准的 `deploy` 才会执行。
 
 官方 Pages Artifact 流程：
 
