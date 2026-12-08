@@ -234,7 +234,7 @@ VITE_API_BASE_URL=
 
 - `tests/unit/**`
 - `tests/e2e/**`
-- `reports/api-report.md`
+- `reports/phase-4-api-report.md`
 - 只修复测试，不修改 API 实现；发现缺陷回到主 Agent 协调。
 
 ## 验收

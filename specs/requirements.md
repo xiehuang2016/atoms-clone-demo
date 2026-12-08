@@ -171,8 +171,8 @@ Atoms 是一个从想法到可发布产品的 AI Agent 构建平台，强调：
 - `reports/evidence/phase3/comparisons/`
 - `reports/evidence/phase3.1/screenshots/`
 - `reports/evidence/phase3.1/comparisons/`
-- `reports/implementation-report.md`
-- `reports/ui-comparison.md`
+- `reports/phase-3-implementation-report.md`
+- `reports/phase-3-ui-comparison-report.md`
 - `reports/phase-3.1-optimization-report.md`
 - `reports/phase-3.1-ui-comparison.md`
 - `reports/phase-3.1-next-optimization-analysis.md`
@@ -182,5 +182,5 @@ Atoms 是一个从想法到可发布产品的 AI Agent 构建平台，强调：
 - `reports/phase-3.2-web-interface-audit.md`
 - `reports/evidence/phase5/screenshots/`
 - `reports/evidence/phase5/comparisons/`
-- `reports/test-report.md`
-- `reports/visual-regression-report.md`
+- `reports/phase-5-test-report.md`
+- `reports/phase-5-visual-regression-report.md`

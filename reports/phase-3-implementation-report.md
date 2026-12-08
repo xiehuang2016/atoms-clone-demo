@@ -11,7 +11,7 @@ Phase 3 已完成当前 Demo 范围内的主要实现：
 - localStorage 持久化、schema version、JSON 导出与 Zod 校验。
 - 桌面与移动响应式布局、截图证据和 E2E 验收。
 
-当前实现不是像素级复刻。官网受版权保护的视频、案例图和动态活动层使用 CSS 视觉或结构化占位替代，具体差距见 `reports/ui-comparison.md`。
+当前实现不是像素级复刻。官网受版权保护的视频、案例图和动态活动层使用 CSS 视觉或结构化占位替代，具体差距见 `reports/phase-3-ui-comparison-report.md`。
 
 ## 已实现页面
 

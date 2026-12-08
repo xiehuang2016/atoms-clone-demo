@@ -28,6 +28,8 @@
 - `actions/upload-pages-artifact@v5`
 - `actions/deploy-pages@v5`
 
+所有 CI/Deploy job 固定到 `ubuntu-24.04`，避免 `ubuntu-latest` 切换到 Playwright 1.57 尚不支持的 Ubuntu 26.04。
+
 ## GitHub 远端状态
 
 | 项目             | 实际状态                                           |

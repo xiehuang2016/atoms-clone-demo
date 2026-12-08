@@ -27,8 +27,8 @@ Phase 5 的格式、Lint、TypeScript、单元/API 测试、生产构建和 Chro
 
 ## 证据索引
 
-- 测试明细：`reports/test-report.md`
-- 视觉与响应式明细：`reports/visual-regression-report.md`
+- 测试明细：`reports/phase-5-test-report.md`
+- 视觉与响应式明细：`reports/phase-5-visual-regression-report.md`
 - 首页截图：`reports/evidence/phase5/screenshots/`
 - 首屏对比：`reports/evidence/phase5/comparisons/`
 - Phase 5 自动化：`tests/e2e/phase5-qa.spec.ts`

@@ -22,7 +22,7 @@ concurrency:
 jobs:
   quality:
     name: Full verification and Pages artifact
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       actions: read
       contents: read
@@ -76,7 +76,7 @@ jobs:
 
   browser:
     name: Browser smoke verification
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:

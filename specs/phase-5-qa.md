@@ -117,7 +117,7 @@ pnpm exec playwright test
 
 ## 交付
 
-- `reports/test-report.md`
-- `reports/visual-regression-report.md`
+- `reports/phase-5-test-report.md`
+- `reports/phase-5-visual-regression-report.md`
 
 报告必须记录真实执行结果，不得把未执行项标记为通过。

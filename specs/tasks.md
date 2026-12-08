@@ -2,10 +2,47 @@
 
 ## 当前状态
 
-- Phase 6 已完成 GitHub Actions CI、Pages Deploy、SPA/MSW 子路径和本地发布验收；远端部署等待 Pages Source 开启。
+- Phase 7 已完成通用 Website Replication Skill 提取、个人级安装、factory 模板和独立项目启动验证。
 - 首页与 Builder 已通过 unit、E2E、生产构建和三档响应式截图验证。
 - 视觉结构已完成，但受版权素材和官网动态内容限制，当前仍未达到像素级复刻。
 - 未完成项保留为未勾选，不以占位实现冒充完成。
+
+## Phase 7 通用 Skill 提取
+
+### T64 Skill 分析
+
+- [x] 识别可跨项目复用流程。
+- [x] 移除 Atoms 专属页面、数据、API 和设计规则。
+- [x] 调整实践中低价值或重复的规范。
+
+### T65 个人级 Skill
+
+- [x] 精简 `SKILL.md` 入口。
+- [x] 按需拆分 references。
+- [x] 定义输入、输出、阶段门禁和停止条件。
+- [x] 备份已有目标目录后安装。
+
+### T66 Factory 模板
+
+- [x] AGENTS 模板。
+- [x] Harness 模板。
+- [x] Agent Roles 模板。
+- [x] Phase Prompt 模板。
+- [x] API/Mock 模板。
+- [x] GitHub Actions 模板。
+
+### T67 独立前向测试
+
+- [x] 只提供新参考 URL。
+- [x] 验证从 Discovery 启动。
+- [x] 验证不读取历史项目文档。
+- [x] 验证个人 Skill 不含 Atoms 内容。
+
+### T68 报告与说明
+
+- [x] 生成 `reports/skill-extraction-report.md`。
+- [x] 生成实现思路与后续扩展说明。
+- [x] 输出个人 Skill 使用方法。
 
 ## Phase 6 GitHub Actions 自动化部署
 
@@ -37,7 +74,7 @@
 - [x] 检查 Repository / Branch / remote。
 - [ ] 确认 Pages Source 需要为 GitHub Actions。
 - [ ] 实际部署后验证 URL、静态资源、SPA、Mock、创建与刷新。
-- [x] 生成 `reports/deployment-report.md`。
+- [x] 生成 `reports/phase-6-deployment-report.md`。
 
 ## Phase 5 QA 自动化与质量验收
 
@@ -114,7 +151,7 @@
 
 - [x] 覆盖 Agent、Project CRUD、Task、History、Response、错误和模式切换。
 - [x] 覆盖 localStorage 持久化与损坏恢复。
-- [x] 生成 `reports/api-report.md`。
+- [x] 生成 `reports/phase-4-api-report.md`。
 
 ## Phase 3.2 质量收口
 

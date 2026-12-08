@@ -17,7 +17,7 @@ concurrency:
 jobs:
   prepare:
     name: Prepare verified Pages artifact
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       (github.event.workflow_run.event == 'push' ||
@@ -55,7 +55,7 @@ jobs:
 
   deploy:
     name: Deploy and verify GitHub Pages
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: prepare
     permissions:
       contents: read

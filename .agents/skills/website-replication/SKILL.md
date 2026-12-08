@@ -1,128 +1,153 @@
-# Website Replication Skill
+---
+name: website-replication
+description: Reverse-engineer and rebuild websites through evidence-driven discovery, UI reconstruction, API mocking, automated QA, and deployment. Use when a user provides a public reference site or asks to clone a web experience; do not use for backend-only work or to copy protected assets.
+---
 
-这是一个跨项目可复用的网站复刻流程，不绑定任何具体业务。使用本 Skill 时，把目标网站、项目名称、技术栈和存储约束作为参数传入。
+# Website Replication
 
-## 适用场景
+Build a faithful, testable reproduction from observed evidence, not memory or search snippets.
 
-1. 复刻营销官网、产品官网、文档站首页或可交互 Demo。
-2. 建立可验证的前端工程、API 模拟、持久化与自动化部署链路。
-3. 需要在不同项目之间沉淀同一套研究、实现、测试和发布流程。
+## Required Inputs
 
-## 输入参数
+- `target_site`: public URL and the primary visual/interaction source.
+- Project workspace or permission to create one.
+- Required pages, user flows, and deployment target.
+- Constraints for authentication, third-party services, data, and assets.
 
-| 参数            | 说明                                 |
-| --------------- | ------------------------------------ |
-| target_site     | 主要视觉与交互基准 URL               |
-| reference_sites | 辅助理解 URL，不得替代主基准         |
-| project_name    | kebab-case 项目名                    |
-| repository_name | 用于 GitHub Pages base               |
-| tech_stack      | 框架、样式、路由、状态、测试与部署栈 |
-| data_model      | 需要 Mock 或持久化的业务对象         |
-| api_contract    | Mock 与 Real API 共用的契约          |
+Optional inputs: `reference_sites`, design files, screenshots, API specifications, and brand assets.
 
-## 工作流程
+If the target is inaccessible and no authorized evidence exists, stop. Do not invent the site.
 
-### 1. 网站调研
+## Operating Rules
 
-1. 记录目标站点、辅助站点、采集时间和采集方式。
-2. 区分公开静态内容、交互行为与外部服务边界。
-3. 不复制版权资产；需要占位资源时替换为自建或开源素材。
+1. Treat the target site as the source of truth. Secondary URLs may clarify behavior but never replace its visuals.
+2. Record the URL, access result, viewport, timestamp, and evidence path for every important conclusion.
+3. Visit pages and interactions directly. Do not infer unvisited pages from navigation labels.
+4. Prefer original assets only when their use is permitted. Replace protected media with self-created or clearly licensed alternatives.
+5. Keep business content out of page components. Use a service layer or explicit fixture boundary.
+6. Put behavior, architecture, contract, or deployment changes into `specs/` before implementation.
+7. Do not mark a phase complete when a required gate fails.
 
-### 2. Sitemap 分析
+## Start a New Project
 
-1. 从首页导航、页脚、HTML links、公开 sitemap.xml 或 robots.txt 建立页面清单。
-2. 标记每页类型：landing、feature、pricing、docs、auth、dashboard、404。
-3. 定义路由别名、锚点、跳转关系和多语言范围。
+Do not reuse another project's historical conclusions.
 
-### 3. 页面逆向
+1. Capture the brief in `specs/requirements.md`.
+2. Create a task list with dependencies and file ownership in `specs/tasks.md`.
+3. Establish quality commands and evidence directories before coding.
+4. Initialize the repo using the factory templates when available; otherwise create only the directories the project actually needs.
 
-1. 按桌面、平板、手机断点观察导航、hero、内容区、卡片、表单、页脚。
-2. 记录组件层级、布局栅格、视觉密度、空状态和交互反馈。
-3. 将每个复杂区块拆解为可测试的组件或 section。
+Read [references/harness-and-agents.md](references/harness-and-agents.md) before project scaffolding, task delegation, or parallel file edits.
 
-### 4. UI 截图
+## Phase Gates
 
-1. 使用浏览器工具采集桌面和移动截图。
-2. 截图只作研究证据，不进入生产 bundle。
-3. 对动态区域记录状态：默认、hover、focus、loading、error、empty。
+### 1. Discovery
 
-### 5. Design Tokens
+Verify the public surface, sitemap, page structure, interactions, tokens, responsive behavior, and unknowns.
 
-1. 从 CSS、计算样式和视觉观察归纳颜色、字体、字号、行高、间距、圆角、阴影、动效时长。
-2. 先写入语义 Token，再映射到框架主题。
-3. 保留原始观察值和映射值，便于后续校准。
+Read:
 
-### 6. 技术选型
+- [references/discovery.md](references/discovery.md)
+- [references/ui-reconstruction.md](references/ui-reconstruction.md)
 
-1. 根据页面复杂度、团队维护性、测试需求和部署目标选型。
-2. 优先稳定版本；每个依赖必须说明用途与替代方案。
-3. 不要为复刻单页而引入重量级后端或过度状态管理。
+Stop after evidence and requirements are reviewable. Do not start production UI.
 
-### 7. 组件架构
+### 2. Architecture
+
+Choose the smallest stack that supports the observed UI, state, Mock/Real API boundary, tests, and target deployment.
+
+Read [references/architecture.md](references/architecture.md).
+
+Output routes, component boundaries, data flow, ownership, storage, and test strategy.
+
+### 3. UI and Interaction
+
+Implement verified pages in priority order. Reuse components when they represent the same interaction, not merely because they look similar.
+
+Use screenshots and computed styles to calibrate typography, spacing, color, responsive behavior, focus states, and motion.
+
+### 4. API and Persistence
+
+Use HTTP semantics even for local Mock API. Keep Mock and Real implementations on one contract.
+
+Read:
+
+- [references/api-and-persistence.md](references/api-and-persistence.md)
+- [references/api-contract-template.md](references/api-contract-template.md)
+
+### 5. QA and Visual Acceptance
+
+Test real user paths and failure states. Compare identical viewports against captured evidence.
+
+Read:
+
+- [references/qa-and-visual.md](references/qa-and-visual.md)
+- [references/qa-checklist.md](references/qa-checklist.md)
+
+Do not report visual acceptance from screenshots that hide dynamic or lazy-loaded differences.
+
+### 6. Deployment
+
+Verify the production artifact before deployment. After deployment, verify the live URL, static assets, direct routes, Mock service worker or API path, and persistence.
+
+Read [references/github-pages.md](references/github-pages.md).
+
+Never claim a live deployment without a real workflow result and live check.
+
+## Agent Coordination
+
+When delegation is authorized, assign non-overlapping ownership:
+
+- Product analyst: requirements, flows, acceptance criteria.
+- UI researcher: site evidence, tokens, responsive behavior.
+- Architect: contracts, module boundaries, task graph.
+- Frontend engineer: pages and interactions.
+- API engineer: service layer, Mock API, persistence, OpenAPI.
+- QA engineer: tests and quality reports.
+- Release engineer: CI/CD and deployment.
+
+The coordinating agent owns integration and resolves conflicts. Do not let two agents edit the same files without coordination.
+
+## Expected Outputs
+
+Use phase-numbered filenames when the workspace requires traceable delivery:
 
 ```text
-app/        路由与 Provider
-components/ 基础展示组件
-features/   领域页面
-hooks/      复用交互逻辑
-services/   API Service Layer
-mocks/      Mock 数据与拦截器
-stores/     本地状态
-types/      契约类型
-styles/     设计 Token
+specs/
+  requirements.md
+  architecture.md
+  tasks.md
+  design-spec.md
+docs/
+  api/openapi.yaml
+reports/
+  phase-1-discovery-report.md
+  phase-2-architecture-report.md
+  phase-3-implementation-report.md
+  phase-5-test-report.md
+  phase-5-visual-regression-report.md
+  phase-6-deployment-report.md
 ```
 
-### 8. API 契约
+## Quality Gates
 
-1. 先定义资源、字段、类型、必填性、响应包装和错误码。
-2. 使用 OpenAPI 记录路径、方法、参数、响应和示例。
-3. 页面组件不得直接 fetch，必须通过 Service Layer。
+Run the project's declared verification commands after each phase. At minimum:
 
-### 9. Mock API
+- Format or equivalent consistency check.
+- Lint.
+- Typecheck.
+- Unit/contract tests.
+- Production build.
+- Critical-path E2E before deployment.
 
-1. Mock 与 Real API 使用同一 URL、方法、状态码和响应结构。
-2. 使用请求拦截器或服务端模拟，不要把假数据写死在组件中。
-3. Mock 数据覆盖成功、失败、空数据、分页和超时场景。
+## Stop Conditions
 
-### 10. 持久化
+Stop when:
 
-1. 明确存储介质：localStorage、IndexedDB、本地文件或数据库。
-2. 定义 schema 版本、迁移、读写失败和清空策略。
-3. 持久化访问封装在 repository 或 service，不进入组件。
-
-### 11. 自动化测试
-
-1. 单元测试覆盖工具函数、Service 错误处理、状态机和关键组件。
-2. E2E 覆盖核心用户路径和关键渲染结果。
-3. 测试不得依赖随机顺序或真实第三方服务。
-
-### 12. 视觉验收
-
-1. 逐页对照主基准截图，检查布局、间距、字号、颜色、交互和响应式。
-2. 记录还原等级：匹配、近似、待修、未实现。
-3. 视觉差异必须有证据，不接受“看起来差不多”。
-
-### 13. GitHub Pages 部署
-
-1. 构建路径必须匹配项目子路径。
-2. CI 先跑 lint、typecheck、test、build，成功后再部署。
-3. SPA 路由使用 404 回退或复制 index.html 方案。
-4. 检查静态资源 404、路由刷新、Service Worker 缓存和自定义域名。
-
-## 交付产物
-
-- product spec
-- UI audit
-- architecture plan
-- task list
-- implementation
-- API contract
-- QA report
-- deployment report
-
-## 停止条件
-
-1. 主基准不可访问且无可替代证据。
-2. 需求或文件所有权冲突未解决。
-3. 关键测试或构建失败。
-4. 需要引入新依赖、改变部署目标或修改 API 契约但未获确认。
+- the primary site is inaccessible without authorized evidence;
+- a page or interaction cannot be verified;
+- protected assets cannot be replaced lawfully;
+- a dependency, storage choice, API contract, authentication flow, deployment target, or permission requires user approval;
+- required tests or build fail and cannot be fixed within scope;
+- two agents have unresolved overlapping ownership;
+- a live deployment requires credentials or repository settings the user has not provided.

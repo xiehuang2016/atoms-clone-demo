@@ -15,7 +15,7 @@
 3. 优先复用现有组件，避免复制粘贴式抽象。
 4. 静态展示数据只允许作为明确的演示 fixture，不作为业务 API 数据硬编码。
 5. 为关键组件和路由渲染编写单元测试。
-6. QA-engineer 执行响应式检查并更新 `reports/qa-report.md`。
+6. QA-engineer 执行响应式检查并更新 `reports/phase-5-qa-report.md`。
 
 ## 输出
 

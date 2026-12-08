@@ -8,6 +8,7 @@
 - Router basename：由 Vite `BASE_URL` 自动推导，不单独硬编码
 - 发布分支：`main`
 - Node.js：`.node-version` 中锁定的 `22.22.3`
+- GitHub Actions Runner：`ubuntu-24.04`
 
 仓库 Settings → Pages 的 Source 必须设为 **GitHub Actions**。这是仓库的一次性配置，CI 不能代替管理员开启 Pages。
 
@@ -52,15 +53,16 @@ Vite 为 JS、CSS 生成内容哈希文件名，可长期缓存；`index.html` �
 
 ## 故障处理
 
-| 现象                            | 优先检查                                                          | 处理                                                 |
-| ------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
-| 首页 404                        | Pages Source、最近 Deploy 结论、artifact 是否包含 `index.html`    | 将 Source 改为 GitHub Actions；修复 CI 后重新运行 CI |
-| 样式或 JS 404                   | `vite.config.ts` base、构建 HTML 的 `src`/`href`、仓库名          | 同步 base 与应用 basename 后重新构建                 |
-| 深层路由刷新空白                | `dist/404.html` 是否存在且与 `index.html` 一致                    | 运行 `pnpm build:pages`；检查 Pages 传播             |
-| 发布内容仍是旧版本              | Deploy 使用的 CI run、commit SHA、浏览器缓存                      | 对比 run SHA；硬刷新；从 main 重新触发 CI            |
-| Service Worker 或 Mock API 失败 | `/atoms-clone-demo/mockServiceWorker.js`、作用域、浏览器旧 worker | 确认 worker 200；注销旧 Service Worker 后刷新        |
-| CI 成功但未发布                 | Deploy 的 job 条件、workflow_run 事件、同仓库 head branch         | 确认 CI 由 main push 或 main 手动触发                |
-| 部署后健康检查失败              | 首页、入口资源、`404.html` 与传播时间                             | 保留失败 run 日志；修复后重新部署，不标记为成功      |
+| 现象                             | 优先检查                                                          | 处理                                                 |
+| -------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
+| 首页 404                         | Pages Source、最近 Deploy 结论、artifact 是否包含 `index.html`    | 将 Source 改为 GitHub Actions；修复 CI 后重新运行 CI |
+| 样式或 JS 404                    | `vite.config.ts` base、构建 HTML 的 `src`/`href`、仓库名          | 同步 base 与应用 basename 后重新构建                 |
+| 深层路由刷新空白                 | `dist/404.html` 是否存在且与 `index.html` 一致                    | 运行 `pnpm build:pages`；检查 Pages 传播             |
+| 发布内容仍是旧版本               | Deploy 使用的 CI run、commit SHA、浏览器缓存                      | 对比 run SHA；硬刷新；从 main 重新触发 CI            |
+| Service Worker 或 Mock API 失败  | `/atoms-clone-demo/mockServiceWorker.js`、作用域、浏览器旧 worker | 确认 worker 200；注销旧 Service Worker 后刷新        |
+| CI 成功但未发布                  | Deploy 的 job 条件、workflow_run 事件、同仓库 head branch         | 确认 CI 由 main push 或 main 手动触发                |
+| 部署后健康检查失败               | 首页、入口资源、`404.html` 与传播时间                             | 保留失败 run 日志；修复后重新部署，不标记为成功      |
+| Playwright 提示 Ubuntu 26 不支持 | Runner 是否使用 `ubuntu-latest`，Playwright 版本支持矩阵          | 固定 workflow 到 `ubuntu-24.04`，不要依赖滚动 latest |
 
 ## 验证边界
 

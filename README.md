@@ -4,6 +4,29 @@
 
 > `https://atoms.dev` 是唯一主要视觉基准。中文站只用于语义理解，不作为设计基准。
 
+## Phase 7 状态
+
+Atoms Clone 已完成首页、核心产品页、AI Builder、Mock/Real API、自动化测试和 GitHub Pages 发布配置。项目中的通用开发方法已经提取为个人级 Skill：
+
+```text
+/Users/krab/.agents/skills/website-replication/
+/Users/krab/code/website-replication/factory/templates/
+```
+
+项目级 Skill 与个人级 Skill 保持一致，不包含 Atoms 页面、业务数据或 API 定义。
+
+关键报告：
+
+- `reports/phase-3-implementation-report.md`
+- `reports/phase-3-ui-comparison-report.md`
+- `reports/phase-4-api-report.md`
+- `reports/phase-5-qa-report.md`
+- `reports/phase-5-test-report.md`
+- `reports/phase-5-visual-regression-report.md`
+- `reports/phase-6-deployment-report.md`
+- `reports/skill-extraction-report.md`
+- `reports/phase-7-skill-guide.md`
+
 ## 快速开始
 
 ```bash
@@ -82,11 +105,18 @@ pnpm harness:verify phase-2
 
 ## 网站复刻 Skill
 
-`.agents/skills/website-replication/SKILL.md` 是通用流程，不绑定 Atoms 业务。参考模板包括：
+`.agents/skills/website-replication/SKILL.md` 是通用流程，不绑定 Atoms 业务。个人级安装使用：
 
-- `references/ui-audit.md`
-- `references/api-contract.md`
-- `references/qa-checklist.md`
+```text
+Use $website-replication.
+
+Target site: https://example.com
+Project workspace: /path/to/project
+Scope: pages and flows to replicate
+Constraints: assets, auth, API, storage, deployment
+```
+
+Skill 先进入 Discovery，不读取其他项目的历史结论。详细 references 覆盖发现、UI 重建、架构、API/Mock、持久化、Harness、Agent 分工、QA 和 GitHub Pages。
 
 ## 部署
 
@@ -94,4 +124,4 @@ pnpm harness:verify phase-2
 
 GitHub Actions 先运行完整 CI 和浏览器烟测，通过后 `deploy.yml` 复用同一提交的 Pages artifact 并发布。构建会复制 `index.html` 为 `404.html` 以支持 React Router 刷新，并加入 `.nojekyll`。Vite 默认使用 `/atoms-clone-demo/`，也可通过 `VITE_BASE_PATH` 覆盖；Router basename 自动读取 Vite `BASE_URL`。
 
-GitHub Pages 的 Source 必须先设置为 `GitHub Actions`。部署、验证、故障处理和当前远端状态见 `docs/deployment.md` 与 `reports/deployment-report.md`。
+GitHub Pages 的 Source 必须先设置为 `GitHub Actions`。部署、验证、故障处理和当前远端状态见 `docs/deployment.md` 与 `reports/phase-6-deployment-report.md`。

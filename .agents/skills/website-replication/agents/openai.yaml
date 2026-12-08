@@ -1,0 +1,3 @@
+interface:
+  display_name: "Website Replication"
+  short_description: "Rebuild websites with staged research, build, QA, and deploy."

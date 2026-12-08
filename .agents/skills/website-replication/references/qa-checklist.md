@@ -1,69 +1,49 @@
 # QA Checklist
 
-## 验收准备
+## Functional
 
-- [ ] 构建/preview URL 可访问
-- [ ] 测试数据已隔离
-- [ ] Mock API 状态固定
-- [ ] 截图与日志目录存在
-- [ ] 视觉基准图可用
+- [ ] Core user paths.
+- [ ] Navigation, direct routes, and refresh.
+- [ ] Form validation and submission.
+- [ ] Loading, empty, error, and disabled states.
+- [ ] Persistence and recovery.
+- [ ] Mock/Real source handling.
 
-## 功能
+## Responsive and UI
 
-- [ ] 核心用户路径通过
-- [ ] 路由直达与刷新通过
-- [ ] 表单校验与提交通过
-- [ ] Loading 状态通过
-- [ ] Empty 状态通过
-- [ ] Error 状态通过
-- [ ] Mock/Real 切换通过
-- [ ] 持久化读写通过
+- [ ] Required desktop and mobile viewports.
+- [ ] No document-level horizontal overflow.
+- [ ] Header, hero, content width, cards, pricing or data tables, footer.
+- [ ] Hover, focus, active, and reduced-motion states.
+- [ ] Long text and missing media behavior.
 
-## UI
+## Accessibility
 
-- [ ] 桌面布局通过
-- [ ] 平板布局通过
-- [ ] 手机布局通过
-- [ ] 导航和页脚通过
-- [ ] Hover/focus/active 通过
-- [ ] 文本溢出处理通过
-- [ ] 图片加载失败处理通过
+- [ ] Landmarks and heading hierarchy.
+- [ ] Keyboard-only operation.
+- [ ] Visible focus.
+- [ ] Accessible names and form labels.
+- [ ] Error association and live announcements.
+- [ ] Contrast and zoom behavior.
 
-## 无障碍
+## API and Data
 
-- [ ] 语义标题层级
-- [ ] 地标结构
-- [ ] 键盘导航
-- [ ] 焦点可见
-- [ ] 可操作控件有名称
-- [ ] 颜色对比通过
-- [ ] 动效符合 reduced-motion
+- [ ] Success and failure envelopes.
+- [ ] Validation, not found, conflict, malformed response, timeout.
+- [ ] CRUD and cascade behavior.
+- [ ] Schema version, corrupt recovery, reset, export.
+- [ ] OpenAPI matches handlers.
 
-## 自动化
+## Deployment
 
-- [ ] Lint
-- [ ] Typecheck
-- [ ] Unit tests
-- [ ] Build
-- [ ] E2E smoke
-- [ ] Contract tests
+- [ ] Production build.
+- [ ] Assets and service worker URLs.
+- [ ] SPA deep routes and refresh.
+- [ ] Live URL health check.
+- [ ] Real workflow conclusion.
 
-## 性能与部署
+## Decision
 
-- [ ] 首屏资源无 404
-- [ ] 静态资源路径正确
-- [ ] SPA 回退通过
-- [ ] Console 无未处理错误
-- [ ] Cache 响应合理
-- [ ] 部署链接可访问
-
-## 缺陷记录
-
-| ID  | 严重度 | 摘要 | 复现步骤 | 证据 | 状态 |
-| --- | ------ | ---- | -------- | ---- | ---- |
-
-## 结论
-
-- [ ] 可以交付
-- [ ] 需要返工
-- [ ] 需要人工决策
+- [ ] Deliver.
+- [ ] Rework.
+- [ ] Needs user decision.
