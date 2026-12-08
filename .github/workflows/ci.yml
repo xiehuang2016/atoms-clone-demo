@@ -75,7 +75,7 @@ jobs:
           retention-days: 7
 
   browser:
-    name: Browser smoke verification
+    name: Playwright smoke tests
     runs-on: ubuntu-24.04
     permissions:
       contents: read

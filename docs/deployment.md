@@ -12,6 +12,19 @@
 
 仓库 Settings → Pages 的 Source 必须设为 **GitHub Actions**。这是仓库的一次性配置，CI 不能代替管理员开启 Pages。
 
+## 人工审批
+
+Deploy job 使用 `github-pages` Environment。要强制人工批准：
+
+1. 打开 GitHub `Settings → Environments`。
+2. 选择或创建 `github-pages`。
+3. 在 Deployment protection rules 中添加 `Required reviewers`。
+4. 选择审批人或团队并保存。
+
+之后每次 `main` 的 CI 完整成功并准备好 Pages artifact 后，Deploy job 会进入 Waiting for approval，审批后才执行线上发布和健康检查。
+
+CI workflow 同时包含质量门禁和 Playwright smoke job；任一 job 失败时整个 CI conclusion 为 failure，Deploy workflow 不会启动。
+
 ## 可复现构建
 
 本地使用与 CI 一致的版本：

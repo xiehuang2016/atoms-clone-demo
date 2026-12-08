@@ -5,9 +5,9 @@
 - Remote：`git@github.com:xiehuang2016/atoms-clone-demo.git`
 - Default branch：`main`
 - Pages base：`/atoms-clone-demo/`
-- Public URL 预期：`https://xiehuang2016.github.io/atoms-clone-demo/`
+- Public URL：`https://xiehuang2016.github.io/atoms-clone-demo/`
 
-实际在线 URL 以 GitHub Actions deployment 输出为准。
+该 URL 已通过真实 GitHub Pages deployment 和 HTTP 200 健康检查。
 
 ## Runtime Lock
 
@@ -43,7 +43,7 @@ permissions:
 
 ## Deploy
 
-仅在 `main` 的 CI push run 成功，或手动触发时部署。
+仅在 `main` 的完整 CI push run 成功，或手动触发时部署。CI 必须同时通过质量门禁和 Playwright smoke。
 
 官方 Pages Artifact 流程：
 
@@ -63,6 +63,8 @@ permissions:
 ```
 
 Environment：`github-pages`。
+
+在 Repository Settings → Environments → `github-pages` 配置 Required reviewers 后，Deploy job 在发布前等待人工批准。
 
 ## Build
 

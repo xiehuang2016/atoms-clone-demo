@@ -2,7 +2,13 @@
 
 ## 结论
 
-本地构建、Pages 产物校验和浏览器烟测已通过，发布工作流具备“只有在完整 CI 成功后才部署同一 SHA artifact”的约束。远端 GitHub Actions、GitHub Pages 和真实公网 URL 尚未执行，因此当前状态是可交付配置，不是已上线。
+发布已完成。GitHub Pages 公网地址返回 HTTP 200：
+
+```text
+https://xiehuang2016.github.io/atoms-clone-demo/
+```
+
+部署链路满足“质量门禁与 Playwright smoke 全部通过后才部署同一 SHA artifact”的约束。
 
 ## 本地验证
 
@@ -37,49 +43,39 @@
 | Repository       | `xiehuang2016/atoms-clone-demo`                    |
 | Visibility       | Public                                             |
 | Default branch   | `main`                                             |
-| Remote HEAD      | `76634db1f48da8d39e949be025dbebbb86c88ea9`         |
-| GitHub Pages API | 404，仓库 `has_pages: false`                       |
-| 预期 Pages URL   | `https://xiehuang2016.github.io/atoms-clone-demo/` |
-| 当前预期 URL     | HTTP 404                                           |
-| Deployment time  | 尚未部署                                           |
+| Remote HEAD      | `6359342a66a0d05fb669060f98cc4f2cd6ab458c`         |
+| Pages URL        | `https://xiehuang2016.github.io/atoms-clone-demo/` |
+| Live status      | HTTP 200                                           |
+| CI run           | `48102142513`，success                             |
+| Deploy run       | `48103800159`，success                             |
+| Deploy completed | `2026-12-08T16:21:25Z`                             |
 
-因此 Phase 6 的本地发布配置已完成，但 GitHub Pages 实际发布被仓库设置阻塞。
+GitHub 未认证的 Pages 元数据 API 仍可能返回 404；线上页面与实际 Deploy run 已成功，因此以 workflow 与 HTTP 健康检查为准。
 
-## 用户需要完成
+## Smoke Gate 与人工审批
 
-在 GitHub 打开：
+CI workflow 包含：
+
+- `Full verification and Pages artifact`
+- `Playwright smoke tests`
+
+任一 job 失败都会使整个 CI run 失败，Deploy workflow 不会执行。
+
+如需部署前人工批准，在：
 
 ```text
-xiehuang2016/atoms-clone-demo → Settings → Pages → Build and deployment
+Settings → Environments → github-pages
 ```
 
-将 Source 选择为：
-
-```text
-GitHub Actions
-```
-
-完成后需要主 Agent 继续执行：
-
-1. 提交并推送 `main`。
-2. 等待并检查 CI。
-3. 等待 Deploy job。
-4. 运行真实 URL 健康检查。
-5. 回填部署时间和在线结果。
+配置 `Required reviewers`。Deploy job 会显示 `Waiting for approval`，审批后继续。
 
 ## 未验证项
 
 - 当前本机 Node.js 为 `26.13.1`，本地命令不是用 `.node-version` 锁定的 `22.22.3` 执行。GitHub Actions 已通过 `node-version-file` 使用该精确版本，但远端运行时尚未取证。
-- 当前没有可用的远端 CI run 日志或已发布 Pages URL。
-- 仓库公开 API 已确认 Pages 尚未启用。
-- 工作流与相关文件尚未提交、推送；在提交并运行前，不能引用 `deploy.yml` 部署成功。
+- 当前未通过认证 API 读取 Environment reviewer 配置；审批人需在仓库 Settings 中确认。
 
 ## 上线前检查
 
-1. 将 Pages Source 设置为 GitHub Actions。
-2. 提交并推送触发 CI 的 `main` 提交。
-3. 确认 `quality` 与 `browser` 均通过。
-4. 确认 Deploy 下载的是该 CI run 的 `production-dist`，并使用同一 `head_sha`。
-5. 确认部署后健康检查通过并记录 deployment URL。
-
-真实部署结果必须来自 GitHub Actions run 和发布后健康检查，不得使用本报告替代。
+1. 保持 Pages Source 为 GitHub Actions。
+2. 在 `github-pages` Environment 配置 Required reviewers。
+3. 后续 `main` 推送需等待质量、smoke 和人工审批全部通过。

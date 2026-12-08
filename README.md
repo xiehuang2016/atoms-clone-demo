@@ -120,8 +120,12 @@ Skill 先进入 Discovery，不读取其他项目的历史结论。详细 refere
 
 ## 部署
 
-仓库为 `xiehuang2016/atoms-clone-demo`，预期 Pages 地址为 `https://xiehuang2016.github.io/atoms-clone-demo/`。
+仓库为 `xiehuang2016/atoms-clone-demo`，线上 Pages 地址：
+
+```text
+https://xiehuang2016.github.io/atoms-clone-demo/
+```
 
 GitHub Actions 先运行完整 CI 和浏览器烟测，通过后 `deploy.yml` 复用同一提交的 Pages artifact 并发布。构建会复制 `index.html` 为 `404.html` 以支持 React Router 刷新，并加入 `.nojekyll`。Vite 默认使用 `/atoms-clone-demo/`，也可通过 `VITE_BASE_PATH` 覆盖；Router basename 自动读取 Vite `BASE_URL`。
 
-GitHub Pages 的 Source 必须先设置为 `GitHub Actions`。部署、验证、故障处理和当前远端状态见 `docs/deployment.md` 与 `reports/phase-6-deployment-report.md`。
+GitHub Pages Source 为 `GitHub Actions`。Deploy 只在完整 CI（包括 Playwright smoke）成功后触发；如需人工批准，在 `Settings → Environments → github-pages` 配置 Required reviewers。详细说明见 `docs/deployment.md` 与 `reports/phase-6-deployment-report.md`。

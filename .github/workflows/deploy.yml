@@ -54,7 +54,7 @@ jobs:
           path: dist
 
   deploy:
-    name: Deploy and verify GitHub Pages
+    name: Deploy GitHub Pages (environment approval)
     runs-on: ubuntu-24.04
     needs: prepare
     permissions:

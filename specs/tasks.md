@@ -72,8 +72,8 @@
 ### T63 GitHub 与在线验收
 
 - [x] 检查 Repository / Branch / remote。
-- [ ] 确认 Pages Source 需要为 GitHub Actions。
-- [ ] 实际部署后验证 URL、静态资源、SPA、Mock、创建与刷新。
+- [x] 确认 Pages Source 需要为 GitHub Actions。
+- [x] 实际部署后验证 URL、静态资源、SPA、Mock、创建与刷新。
 - [x] 生成 `reports/phase-6-deployment-report.md`。
 
 ## Phase 5 QA 自动化与质量验收
