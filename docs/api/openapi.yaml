@@ -1,0 +1,857 @@
+openapi: 3.1.0
+info:
+  title: Atoms Clone API
+  version: 0.2.0
+  description: >-
+    Atoms Clone Demo 的 Mock 与 Real API 共用契约。HTTP 状态表示传输结果，
+    业务结果由统一响应中的 code 表示。Mock API 只模拟 Demo 工作流，不代表真实
+    第三方 AI 或发布服务。
+servers:
+  - url: /atoms-clone-demo
+    description: GitHub Pages 子路径下的 Mock API
+  - url: /
+    description: 同源 Real API
+  - url: https://api.example.test
+    description: Real API 示例地址，部署时由 VITE_API_BASE_URL 提供
+tags:
+  - name: Agents
+  - name: Projects
+  - name: Tasks
+  - name: History
+  - name: Demo
+paths:
+  /api/agents:
+    get:
+      tags: [Agents]
+      operationId: listAgents
+      summary: 获取 Agent 列表
+      responses:
+        '200':
+          description: Agent 列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentListResponse'
+              examples:
+                success:
+                  value:
+                    code: SUCCESS
+                    message: success
+                    data:
+                      - id: team-leader
+                        name: Team Leader
+                        role: Coordination
+                        description: Keeps the workflow aligned and hands work to the right specialist.
+                        capabilities:
+                          - Task orchestration
+                          - Progress tracking
+                    timestamp: 1765180800000
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/agents/{agentId}:
+    get:
+      tags: [Agents]
+      operationId: getAgent
+      summary: 获取 Agent 详情
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+      responses:
+        '200':
+          description: Agent 详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentResponse'
+              examples:
+                success:
+                  value:
+                    code: SUCCESS
+                    message: success
+                    data:
+                      id: research-agent
+                      name: Researcher
+                      role: Discovery
+                      description: Studies demand and turns broad input into a focused opportunity.
+                      capabilities:
+                        - Audience research
+                        - Demand signals
+                    timestamp: 1765180800000
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/projects:
+    get:
+      tags: [Projects]
+      operationId: listProjects
+      summary: 获取项目列表
+      responses:
+        '200':
+          description: 按 updatedAt 倒序排列的项目
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectListResponse'
+              examples:
+                empty:
+                  value:
+                    code: SUCCESS
+                    message: success
+                    data: []
+                    timestamp: 1765180800000
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Projects]
+      operationId: createProject
+      summary: 创建项目
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectInput'
+            examples:
+              create:
+                value:
+                  name: Workspace launch
+                  prompt: Create a focused landing page for a collaborative product-building workspace.
+                  projectType: web
+                  buildMode: prototype
+                  agents:
+                    - research-agent
+                    - engineer-agent
+      responses:
+        '201':
+          description: 项目已创建
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponse'
+              examples:
+                success:
+                  value:
+                    code: SUCCESS
+                    message: success
+                    data:
+                      id: project-1
+                      name: Workspace launch
+                      prompt: Create a focused landing page for a collaborative product-building workspace.
+                      projectType: web
+                      buildMode: prototype
+                      agents:
+                        - research-agent
+                        - engineer-agent
+                      status: draft
+                      createdAt: '2026-12-08T00:00:00.000Z'
+                      updatedAt: '2026-12-08T00:00:00.000Z'
+                      logs: []
+                      result: null
+                    timestamp: 1765180800000
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/projects/{projectId}:
+    get:
+      tags: [Projects]
+      operationId: getProject
+      summary: 获取项目详情
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: 项目详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags: [Projects]
+      operationId: updateProject
+      summary: 更新项目
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectInput'
+      responses:
+        '200':
+          description: 更新后的项目
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Projects]
+      operationId: deleteProject
+      summary: 删除项目并级联删除 Tasks、Executions 和 History
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: 删除结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteProjectResponse'
+              examples:
+                success:
+                  value:
+                    code: SUCCESS
+                    message: success
+                    data:
+                      id: project-1
+                    timestamp: 1765180800000
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/tasks:
+    post:
+      tags: [Tasks]
+      operationId: createTask
+      summary: 创建并启动 Mock Task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreateRequest'
+            examples:
+              start:
+                value:
+                  projectId: project-1
+      responses:
+        '201':
+          description: Task 已排队并保存 startedAt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+              examples:
+                success:
+                  value:
+                    code: SUCCESS
+                    message: success
+                    data:
+                      id: task-1
+                      projectId: project-1
+                      status: queued
+                      stage: validating
+                      progress: 0
+                      startedAt: '2026-12-08T00:00:00.000Z'
+                      completedAt: null
+                      updatedAt: '2026-12-08T00:00:00.000Z'
+                      executions: []
+                    timestamp: 1765180800000
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/tasks/{taskId}:
+    get:
+      tags: [Tasks]
+      operationId: getTask
+      summary: 获取 Task 状态与执行记录并推进固定状态机
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: 根据 startedAt 与当前时间计算出的 Task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+              examples:
+                researching:
+                  value:
+                    code: SUCCESS
+                    message: success
+                    data:
+                      id: task-1
+                      projectId: project-1
+                      status: running
+                      stage: researching
+                      progress: 17
+                      startedAt: '2026-12-08T00:00:00.000Z'
+                      completedAt: null
+                      updatedAt: '2026-12-08T00:00:00.600Z'
+                      executions:
+                        - id: task-1-execution-1
+                          taskId: task-1
+                          projectId: project-1
+                          agentId: team-leader
+                          stage: validating
+                          message: Validating brief and selected agents.
+                          progress: 0
+                          createdAt: '2026-12-08T00:00:00.000Z'
+                        - id: task-1-execution-2
+                          taskId: task-1
+                          projectId: project-1
+                          agentId: research-agent
+                          stage: researching
+                          message: Collecting demand signals and narrowing the product focus.
+                          progress: 17
+                          createdAt: '2026-12-08T00:00:00.600Z'
+                    timestamp: 1765180800600
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/projects/{projectId}/tasks:
+    get:
+      tags: [Tasks]
+      operationId: listProjectTasks
+      summary: 获取项目 Task 列表
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: 项目 Task 列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/projects/{projectId}/history:
+    get:
+      tags: [History]
+      operationId: listProjectHistory
+      summary: 获取项目历史
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: 按 createdAt 升序排列的项目历史
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectHistoryListResponse'
+              examples:
+                success:
+                  value:
+                    code: SUCCESS
+                    message: success
+                    data:
+                      - id: history-1
+                        projectId: project-1
+                        action: created
+                        message: Project was created.
+                        createdAt: '2026-12-08T00:00:00.000Z'
+                    timestamp: 1765180800000
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/demo/reset:
+    post:
+      tags: [Demo]
+      operationId: resetDemo
+      summary: 恢复默认 Demo 数据
+      responses:
+        '200':
+          description: 重置后的完整 Mock Database
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/demo/export:
+    get:
+      tags: [Demo]
+      operationId: exportDemo
+      summary: 导出完整 Demo 数据
+      responses:
+        '200':
+          description: 完整 Mock Database
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatabaseResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  parameters:
+    AgentId:
+      name: agentId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+  responses:
+    ValidationError:
+      description: 请求校验失败
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiFailureEnvelope'
+          examples:
+            validation:
+              value:
+                code: VALIDATION_ERROR
+                message: Project name is required.
+                data: null
+                timestamp: 1765180800000
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiFailureEnvelope'
+          examples:
+            notFound:
+              value:
+                code: NOT_FOUND
+                message: Project project-1 was not found.
+                data: null
+                timestamp: 1765180800000
+    Conflict:
+      description: 资源状态冲突
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiFailureEnvelope'
+          examples:
+            conflict:
+              value:
+                code: CONFLICT
+                message: The requested operation conflicts with the current resource state.
+                data: null
+                timestamp: 1765180800000
+    InternalError:
+      description: 服务内部错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiFailureEnvelope'
+          examples:
+            internal:
+              value:
+                code: INTERNAL_ERROR
+                message: The mock API could not complete the request.
+                data: null
+                timestamp: 1765180800000
+  schemas:
+    ApiErrorCode:
+      type: string
+      enum:
+        - VALIDATION_ERROR
+        - NOT_FOUND
+        - CONFLICT
+        - INVALID_RESPONSE
+        - NETWORK_ERROR
+        - API_MODE_ERROR
+        - INTERNAL_ERROR
+    ApiSuccessEnvelope:
+      type: object
+      required: [code, message, data, timestamp]
+      properties:
+        code:
+          type: string
+          const: SUCCESS
+        message:
+          type: string
+        data: {}
+        timestamp:
+          type: integer
+          minimum: 0
+          description: Unix 毫秒时间戳
+    ApiFailureEnvelope:
+      type: object
+      required: [code, message, data, timestamp]
+      properties:
+        code:
+          $ref: '#/components/schemas/ApiErrorCode'
+        message:
+          type: string
+        data:
+          type: 'null'
+        timestamp:
+          type: integer
+          minimum: 0
+          description: Unix 毫秒时间戳
+    Agent:
+      type: object
+      required: [id, name, role, description, capabilities]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        description:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+    AgentListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccessEnvelope'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Agent'
+    AgentResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccessEnvelope'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/Agent'
+    ProjectInput:
+      type: object
+      additionalProperties: false
+      required: [name, prompt, projectType, buildMode, agents]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        prompt:
+          type: string
+          minLength: 20
+        projectType:
+          type: string
+          enum: [web, app]
+        buildMode:
+          type: string
+          enum: [prototype, production]
+        agents:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+    AgentLogEntry:
+      type: object
+      required: [id, agentId, stage, message, createdAt]
+      properties:
+        id:
+          type: string
+        agentId:
+          type: string
+        stage:
+          $ref: '#/components/schemas/AgentRunStage'
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ProjectResult:
+      type: object
+      required: [summary, sections, techStack]
+      properties:
+        summary:
+          type: string
+        sections:
+          type: array
+          items:
+            type: object
+            required: [id, title, description]
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              description:
+                type: string
+        techStack:
+          type: array
+          items:
+            type: string
+    Project:
+      type: object
+      required:
+        - id
+        - name
+        - prompt
+        - projectType
+        - buildMode
+        - agents
+        - status
+        - createdAt
+        - updatedAt
+        - logs
+        - result
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        prompt:
+          type: string
+        projectType:
+          type: string
+          enum: [web, app]
+        buildMode:
+          type: string
+          enum: [prototype, production]
+        agents:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [draft, running, generated, failed]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        logs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentLogEntry'
+        result:
+          oneOf:
+            - $ref: '#/components/schemas/ProjectResult'
+            - type: 'null'
+    ProjectListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccessEnvelope'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Project'
+    ProjectResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccessEnvelope'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/Project'
+    DeleteProjectResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccessEnvelope'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: object
+              required: [id]
+              properties:
+                id:
+                  type: string
+    AgentRunStage:
+      type: string
+      enum:
+        - idle
+        - validating
+        - running
+        - researching
+        - planning
+        - designing
+        - coding
+        - reviewing
+        - generated
+        - failed
+    AgentExecutionRecord:
+      type: object
+      required:
+        - id
+        - taskId
+        - projectId
+        - agentId
+        - stage
+        - message
+        - progress
+        - createdAt
+      properties:
+        id:
+          type: string
+        taskId:
+          type: string
+        projectId:
+          type: string
+        agentId:
+          type: string
+        stage:
+          $ref: '#/components/schemas/AgentRunStage'
+        message:
+          type: string
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        createdAt:
+          type: string
+          format: date-time
+    TaskCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [projectId]
+      properties:
+        projectId:
+          type: string
+          minLength: 1
+    Task:
+      type: object
+      required:
+        - id
+        - projectId
+        - status
+        - stage
+        - progress
+        - startedAt
+        - completedAt
+        - updatedAt
+        - executions
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        status:
+          type: string
+          enum: [queued, running, generated, failed]
+        stage:
+          $ref: '#/components/schemas/AgentRunStage'
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        updatedAt:
+          type: string
+          format: date-time
+        executions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentExecutionRecord'
+    TaskResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccessEnvelope'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/Task'
+    TaskListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccessEnvelope'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Task'
+    ProjectHistoryEntry:
+      type: object
+      required: [id, projectId, action, message, createdAt]
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        action:
+          type: string
+          enum:
+            - created
+            - task_started
+            - task_updated
+            - task_completed
+            - saved
+            - deleted
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ProjectHistoryListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccessEnvelope'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProjectHistoryEntry'
+    MockDatabaseState:
+      type: object
+      required: [version, projects, tasks, executions, history]
+      properties:
+        version:
+          type: integer
+          const: 1
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        executions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentExecutionRecord'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectHistoryEntry'
+    DatabaseResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccessEnvelope'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: '#/components/schemas/MockDatabaseState'

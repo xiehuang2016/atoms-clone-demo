@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+reports/evidence/**/*.png
+reports/evidence/**/*.jpg
+reports/evidence/**/*.jpeg
+reports/evidence/**/*.webp
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+.harness/ai-mapping/
+
+*.tsbuildinfo
