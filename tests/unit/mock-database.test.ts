@@ -26,7 +26,11 @@ describe('mock API database', () => {
     expect(state.version).toBe(1)
     expect(state.projects).toHaveLength(1)
     expect(state.tasks).toHaveLength(1)
-    expect(state.executions).toHaveLength(7)
+    expect(state.executions).toHaveLength(6)
+    expect(state.projects[0]?.result?.app).toMatchObject({
+      kind: 'todo',
+      title: 'Launch week tasks',
+    })
     expect(state.history).toHaveLength(3)
     expect(JSON.parse(window.localStorage.getItem(DATABASE_STORAGE_KEY) ?? '{}')).toMatchObject({
       version: 1,

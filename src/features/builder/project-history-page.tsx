@@ -7,6 +7,7 @@ import { demoApi, projectsApi } from '../../services/api'
 import type { Project } from '../../types/builder'
 import { downloadJson } from './download-json'
 import ProjectHistoryList from './components/project-history-list'
+import { removeTodoPreviewState } from './preview/todo-persistence'
 import { waitForApiRuntime } from './wait-for-api-runtime'
 
 // 历史项目页：通过 Project API 读取列表，并通过 Demo API 导出已经持久化的数据。
@@ -68,6 +69,7 @@ function ProjectHistoryPage() {
     const response = await projectsApi.remove(project.id)
 
     if (response.code === 'SUCCESS') {
+      removeTodoPreviewState(project.id)
       setProjects((current) => current.filter((item) => item.id !== project.id))
     } else {
       setDeleteError(response.message)

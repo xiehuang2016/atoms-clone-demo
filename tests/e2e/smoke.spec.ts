@@ -23,5 +23,6 @@ test('builder can submit a mock project', async ({ page }) => {
   await page.getByRole('button', { name: 'Submit task' }).click()
 
   await expect(page.getByText('Status: generated')).toBeVisible()
-  await expect(page.getByText('Agent logs')).toBeVisible()
+  await expect(page.getByTestId('generated-app-preview')).toBeVisible()
+  await expect(page.getByText('No specialized app template matched this brief.')).toBeVisible()
 })

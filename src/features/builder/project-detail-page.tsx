@@ -7,6 +7,7 @@ import Reveal from '../../components/ui/reveal'
 import { historyApi, projectsApi, tasksApi } from '../../services/api'
 import type { ProjectHistoryEntry, Task } from '../../types/api'
 import type { Project } from '../../types/builder'
+import GeneratedAppPreview from './preview/generated-app-preview'
 import { waitForApiRuntime } from './wait-for-api-runtime'
 
 type DetailState = 'loading' | 'ready' | 'not-found' | 'error'
@@ -196,6 +197,18 @@ function ProjectDetailPage() {
             <h2 className="text-lg font-medium text-text-primary">Generated result</h2>
             {project.result ? (
               <>
+                {project.result.app ? (
+                  <div className="mt-5">
+                    <p className="mb-3 text-sm leading-6 text-text-muted">
+                      Local deterministic preview. Saved projects keep the same interactive template.
+                    </p>
+                    <GeneratedAppPreview app={project.result.app} projectId={project.id} />
+                  </div>
+                ) : (
+                  <p className="mt-4 rounded-input border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm leading-6 text-amber-100">
+                    This legacy result predates interactive previews. Re-run the project to generate one.
+                  </p>
+                )}
                 <p className="mt-4 text-sm leading-7 text-text-muted">{project.result.summary}</p>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   {project.result.sections.map((section) => (

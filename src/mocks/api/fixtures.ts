@@ -5,7 +5,8 @@ import type {
   ProjectHistoryEntry,
   Task,
 } from '../../types/api'
-import type { AgentLogEntry, Project, ProjectResult } from '../../types/builder'
+import type { AgentLogEntry, Project, ProjectInput } from '../../types/builder'
+import { buildGenerationBlueprint } from './generation-blueprint'
 
 export const AGENT_FIXTURES: Agent[] = [
   {
@@ -53,105 +54,46 @@ export const AGENT_FIXTURES: Agent[] = [
 ]
 
 const FIXTURE_STARTED_AT = '2026-01-15T08:00:00.000Z'
-const FIXTURE_COMPLETED_AT = '2026-01-15T08:00:03.600Z'
+const FIXTURE_STAGE_INTERVAL_MS = 600
 
-export function createGeneratedResult(projectName: string): ProjectResult {
-  return {
-    summary: `${projectName} now has a structured landing flow, a primary call to action and reviewable supporting sections.`,
-    sections: [
-      {
-        id: 'hero',
-        title: 'Hero',
-        description: 'Clarifies the product promise and directs users to the next action.',
-      },
-      {
-        id: 'features',
-        title: 'Features',
-        description: 'Explains the core capability in scannable cards.',
-      },
-      {
-        id: 'use-cases',
-        title: 'Use cases',
-        description: 'Maps product value to concrete jobs to be done.',
-      },
-      {
-        id: 'cta',
-        title: 'Call to action',
-        description: 'Creates a direct path to the next step.',
-      },
-    ],
-    techStack: ['HTML structure', 'Responsive layout', 'Component sections', 'Form-ready interactions'],
-  }
+const fixtureInput: ProjectInput = {
+  name: 'Launch week tasks',
+  prompt:
+    'Build a todo app where users add tasks, mark them complete, filter active and completed items, and keep tasks after refresh.',
+  projectType: 'app',
+  buildMode: 'prototype',
+  agents: ['team-leader', 'research-agent', 'product-manager-agent', 'architect-agent', 'engineer-agent'],
 }
+
+const fixtureBlueprint = buildGenerationBlueprint(fixtureInput)
+const fixtureCompletedAt = new Date(
+  Date.parse(FIXTURE_STARTED_AT) + (fixtureBlueprint.events.length - 1) * FIXTURE_STAGE_INTERVAL_MS,
+).toISOString()
 
 const fixtureProject: Project = {
   id: 'demo-project-atoms-launch',
-  name: 'Atoms launch brief',
-  prompt: 'Create a focused launch page for a multi-agent product-building workspace.',
-  projectType: 'web',
-  buildMode: 'prototype',
-  agents: ['team-leader', 'research-agent', 'architect-agent', 'engineer-agent', 'seo-agent'],
+  ...fixtureInput,
   status: 'generated',
   createdAt: FIXTURE_STARTED_AT,
-  updatedAt: FIXTURE_COMPLETED_AT,
+  updatedAt: fixtureCompletedAt,
   logs: [],
-  result: createGeneratedResult('Atoms launch brief'),
+  result: {
+    summary: fixtureBlueprint.summary,
+    sections: fixtureBlueprint.sections,
+    techStack: fixtureBlueprint.techStack,
+    app: fixtureBlueprint.app,
+  },
 }
 
-const FIXTURE_STAGES = [
-  {
-    stage: 'validating',
-    agentId: 'team-leader',
-    message: 'Validating brief and selected agents.',
-    progress: 0,
-  },
-  {
-    stage: 'researching',
-    agentId: 'research-agent',
-    message: 'Collecting demand signals and narrowing the product focus.',
-    progress: 17,
-  },
-  {
-    stage: 'planning',
-    agentId: 'product-manager-agent',
-    message: 'Drafting scope, priorities and acceptance criteria.',
-    progress: 33,
-  },
-  {
-    stage: 'designing',
-    agentId: 'architect-agent',
-    message: 'Defining page structure, layout and interaction flow.',
-    progress: 50,
-  },
-  {
-    stage: 'coding',
-    agentId: 'engineer-agent',
-    message: 'Generating the first working interface and component structure.',
-    progress: 67,
-  },
-  {
-    stage: 'reviewing',
-    agentId: 'seo-agent',
-    message: 'Reviewing copy clarity, information hierarchy and launch readiness.',
-    progress: 83,
-  },
-  {
-    stage: 'generated',
-    agentId: 'team-leader',
-    message: 'First version is ready for review.',
-    progress: 100,
-  },
-] as const
-
-const fixtureExecutions: AgentExecutionRecord[] = FIXTURE_STAGES.map((stage, index) => ({
+const fixtureExecutions: AgentExecutionRecord[] = fixtureBlueprint.events.map((event, index) => ({
   id: `demo-task-atoms-launch-execution-${index + 1}`,
   taskId: 'demo-task-atoms-launch',
   projectId: fixtureProject.id,
-  agentId: stage.agentId,
-  stage: stage.stage,
-  message: stage.message,
-  progress: stage.progress,
-  createdAt: new Date(Date.parse(FIXTURE_STARTED_AT) + index * 600).toISOString(),
+  agentId: event.agentId,
+  stage: event.stage,
+  message: event.message,
+  progress: Math.round((index / Math.max(1, fixtureBlueprint.events.length - 1)) * 100),
+  createdAt: new Date(Date.parse(FIXTURE_STARTED_AT) + index * FIXTURE_STAGE_INTERVAL_MS).toISOString(),
 }))
 
 fixtureProject.logs = fixtureExecutions.map(
@@ -171,8 +113,8 @@ const fixtureTask: Task = {
   stage: 'generated',
   progress: 100,
   startedAt: FIXTURE_STARTED_AT,
-  completedAt: FIXTURE_COMPLETED_AT,
-  updatedAt: FIXTURE_COMPLETED_AT,
+  completedAt: fixtureCompletedAt,
+  updatedAt: fixtureCompletedAt,
   executions: fixtureExecutions,
 }
 
@@ -195,8 +137,8 @@ const fixtureHistory: ProjectHistoryEntry[] = [
     id: 'demo-history-task-completed',
     projectId: fixtureProject.id,
     action: 'task_completed',
-    message: 'Mock agent task completed and generated a reviewable result.',
-    createdAt: FIXTURE_COMPLETED_AT,
+    message: 'Mock agent task completed and generated an interactive preview.',
+    createdAt: fixtureCompletedAt,
   },
 ]
 
@@ -220,10 +162,4 @@ export function createDefaultDatabaseState(): MockDatabaseState {
     executions: fixtureExecutions,
     history: fixtureHistory,
   })
-}
-
-export type TaskStageFixture = (typeof FIXTURE_STAGES)[number]
-
-export function getTaskStageFixtures(): readonly TaskStageFixture[] {
-  return cloneValue(FIXTURE_STAGES)
 }

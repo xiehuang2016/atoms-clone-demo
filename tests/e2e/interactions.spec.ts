@@ -132,7 +132,7 @@ test('saved projects can be viewed and reopened in the builder', async ({ page }
   await expect(page.getByRole('heading', { name: 'Reusable product brief' })).toBeVisible()
   await page.getByRole('link', { name: 'View Reusable product brief details' }).click()
   await expect(page).toHaveURL(/\/builder\/history\/project-/)
-  await expect(page.getByRole('heading', { name: 'Reusable product brief' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Reusable product brief', level: 1 })).toBeVisible()
 
   await page.getByRole('link', { name: 'Open in builder' }).click()
   await expect(page).toHaveURL(/\/builder\?project=project-/)

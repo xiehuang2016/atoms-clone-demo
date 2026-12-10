@@ -1,0 +1,16 @@
+[
+  {
+    "scenario": "2048",
+    "prompt": "Build a playable 2048 puzzle game where users combine numbered tiles with arrow keys, track score, restart, and see a game-over state.",
+    "generatedText": "Generated result\n\n2048 Game now has a structured landing flow, a primary call to action and reviewable supporting sections.\n\nHero\n\nClarifies the product promise and directs users to the next action.\n\nFeatures\n\nExplains the core capability in scannable cards.\n\nUse cases\n\nMaps product value to concrete jobs to be done.\n\nCall to action\n\nCreates a direct path to the next step.\n\nHTML structure\nResponsive layout\nComponent sections\nForm-ready interactions",
+    "logText": "AGENT LOGS\n\nTask task-0382a962-f6ba-40aa-9642-099fc4e3a745 · 7 execution records\n\nteam-leader\nvalidating\n\nValidating brief and selected agents.\n\nresearch-agent\nresearching\n\nCollecting demand signals and narrowing the product focus.\n\nproduct-manager-agent\nplanning\n\nDrafting scope, priorities and acceptance criteria.\n\narchitect-agent\ndesigning\n\nDefining page structure, layout and interaction flow.\n\nengineer-agent\ncoding\n\nGenerating the first working interface and component structure.\n\nseo-agent\nreviewing\n\nReviewing copy clarity, information hierarchy and launch readiness.\n\nteam-leader\ngenerated\n\nFirst version is ready for review.",
+    "screenshot": "/private/tmp/atoms-2048-generated.png"
+  },
+  {
+    "scenario": "todo",
+    "prompt": "Build a todo app where users add tasks, mark them complete, filter active and completed items, delete tasks, and retain data after refresh.",
+    "generatedText": "Generated result\n\nTodo App now has a structured landing flow, a primary call to action and reviewable supporting sections.\n\nHero\n\nClarifies the product promise and directs users to the next action.\n\nFeatures\n\nExplains the core capability in scannable cards.\n\nUse cases\n\nMaps product value to concrete jobs to be done.\n\nCall to action\n\nCreates a direct path to the next step.\n\nHTML structure\nResponsive layout\nComponent sections\nForm-ready interactions",
+    "logText": "AGENT LOGS\n\nTask task-bae0e295-6a8d-453e-a87c-67eccafa7ba2 · 7 execution records\n\nteam-leader\nvalidating\n\nValidating brief and selected agents.\n\nresearch-agent\nresearching\n\nCollecting demand signals and narrowing the product focus.\n\nproduct-manager-agent\nplanning\n\nDrafting scope, priorities and acceptance criteria.\n\narchitect-agent\ndesigning\n\nDefining page structure, layout and interaction flow.\n\nengineer-agent\ncoding\n\nGenerating the first working interface and component structure.\n\nseo-agent\nreviewing\n\nReviewing copy clarity, information hierarchy and launch readiness.\n\nteam-leader\ngenerated\n\nFirst version is ready for review.",
+    "screenshot": "/private/tmp/atoms-todo-generated.png"
+  }
+]

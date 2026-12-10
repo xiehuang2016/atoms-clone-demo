@@ -29,6 +29,20 @@ body {
   outline-offset: 3px;
 }
 
+.game-direction-button {
+  display: flex;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: #8f7a66;
+  color: white;
+}
+
+.game-direction-button:hover {
+  background: #7a6756;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;

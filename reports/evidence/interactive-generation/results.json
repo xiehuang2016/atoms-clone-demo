@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-12-10T02:28:12.635Z",
+  "baseUrl": "http://127.0.0.1:4173/atoms-clone-demo",
+  "todo": {
+    "screenshots": [
+      "reports/evidence/interactive-generation/todo-desktop-1440.png",
+      "reports/evidence/interactive-generation/todo-builder-desktop-1440.png",
+      "reports/evidence/interactive-generation/todo-mobile-390.png",
+      "reports/evidence/interactive-generation/todo-builder-mobile-390.png"
+    ],
+    "hasHorizontalOverflowAt390": false
+  },
+  "game2048": {
+    "screenshots": [
+      "reports/evidence/interactive-generation/game-2048-desktop-1440.png",
+      "reports/evidence/interactive-generation/game-2048-builder-desktop-1440.png"
+    ],
+    "score": "8",
+    "nonEmptyTileCount": 4
+  }
+}

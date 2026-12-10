@@ -581,6 +581,61 @@ components:
         createdAt:
           type: string
           format: date-time
+    GeneratedAppFeature:
+      type: object
+      required: [id, label, description]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        label:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+    GeneratedAppTheme:
+      type: object
+      required: [mode, accent, background, surface, text]
+      properties:
+        mode:
+          type: string
+          enum: [light, dark]
+        accent:
+          type: string
+          pattern: '^#[0-9a-fA-F]{6}$'
+        background:
+          type: string
+          pattern: '^#[0-9a-fA-F]{6}$'
+        surface:
+          type: string
+          pattern: '^#[0-9a-fA-F]{6}$'
+        text:
+          type: string
+          pattern: '^#[0-9a-fA-F]{6}$'
+    GeneratedAppSpec:
+      type: object
+      required: [kind, title, subtitle, confidence, features, theme]
+      properties:
+        kind:
+          type: string
+          enum: [todo, game-2048, generic-landing]
+        title:
+          type: string
+          minLength: 1
+        subtitle:
+          type: string
+          minLength: 1
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        features:
+          type: array
+          items:
+            $ref: '#/components/schemas/GeneratedAppFeature'
+        theme:
+          $ref: '#/components/schemas/GeneratedAppTheme'
     ProjectResult:
       type: object
       required: [summary, sections, techStack]
@@ -603,6 +658,8 @@ components:
           type: array
           items:
             type: string
+        app:
+          $ref: '#/components/schemas/GeneratedAppSpec'
     Project:
       type: object
       required:

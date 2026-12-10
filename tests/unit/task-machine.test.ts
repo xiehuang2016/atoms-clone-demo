@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import type { MockDatabaseState, Task } from '../../src/types/api'
 import { createDefaultDatabaseState } from '../../src/mocks/api/fixtures'
-import { advanceTask, TASK_COMPLETION_MS } from '../../src/mocks/api/task-machine'
+import { advanceTask, taskCompletionMs } from '../../src/mocks/api/task-machine'
 
 function createTaskState(): MockDatabaseState {
   const state = createDefaultDatabaseState()
   const project = state.projects[0]
+  project.agents = [
+    'team-leader',
+    'research-agent',
+    'product-manager-agent',
+    'architect-agent',
+    'engineer-agent',
+    'seo-agent',
+  ]
 
   state.tasks = []
   state.executions = []
@@ -46,7 +54,8 @@ describe('mock task state machine', () => {
   it('completes once, syncs project data, and records stable history', () => {
     const state = createTaskState()
     const startedAt = Date.parse('2026-12-08T00:00:00.000Z')
-    const completed = advanceTask(state, 'task-fixed', startedAt + TASK_COMPLETION_MS)
+    const completionMs = taskCompletionMs(state.projects[0]!)
+    const completed = advanceTask(state, 'task-fixed', startedAt + completionMs)
     const historyCount = state.history.length
 
     expect(completed).toMatchObject({
@@ -59,11 +68,30 @@ describe('mock task state machine', () => {
     expect(state.executions).toHaveLength(7)
     expect(state.projects[0].status).toBe('generated')
     expect(state.projects[0].result).not.toBeNull()
+    expect(state.projects[0].result?.app).toMatchObject({
+      kind: 'todo',
+      title: 'Launch week tasks',
+    })
     expect(state.projects[0].logs).toHaveLength(7)
     expect(state.history.map((entry) => entry.action)).toEqual(['task_completed'])
 
-    advanceTask(state, 'task-fixed', startedAt + TASK_COMPLETION_MS + 1_000)
+    advanceTask(state, 'task-fixed', startedAt + completionMs + 1_000)
     expect(state.history).toHaveLength(historyCount)
+  })
+
+  it('derives event count and completion time from the selected agents', () => {
+    const state = createTaskState()
+    const project = state.projects[0]!
+    project.agents = ['team-leader', 'engineer-agent']
+
+    expect(taskCompletionMs(project)).toBe(1_200)
+
+    const completed = advanceTask(state, 'task-fixed', Date.parse('2026-12-08T00:00:00.000Z') + 1_200)
+    expect(completed.executions.map((execution) => execution.agentId)).toEqual([
+      'team-leader',
+      'engineer-agent',
+      'team-leader',
+    ])
   })
 
   it('keeps failed tasks stable', () => {

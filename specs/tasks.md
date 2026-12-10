@@ -4,8 +4,45 @@
 
 - Phase 7 已完成通用 Website Replication Skill 提取、个人级安装、factory 模板和独立项目启动验证。
 - 首页与 Builder 已通过 unit、E2E、生产构建和三档响应式截图验证。
+- Builder 已支持 Prompt 驱动的 Todo、2048 本地模板预览，并明确区分通用降级结果。
 - 视觉结构已完成，但受版权素材和官网动态内容限制，当前仍未达到像素级复刻。
 - 未完成项保留为未勾选，不以占位实现冒充完成。
+
+## Interactive App Generation
+
+### T69 Generation Blueprint
+
+- [x] 建立 Prompt Analyzer 和 `GeneratedAppSpec`。
+- [x] 生成 Prompt 特定的摘要、功能、分区和技术栈。
+- [x] 根据已选 Agent 生成动态执行事件。
+- [x] 同时识别英文和中文 Todo 需求。
+
+### T70 Todo Runtime
+
+- [x] 新增、完成、筛选和删除任务。
+- [x] 按 Project ID 持久化并刷新恢复。
+- [x] 删除项目时清理对应的本地 Todo 数据。
+
+### T71 2048 Runtime
+
+- [x] 4×4 棋盘、移动、合并、计分和重开。
+- [x] 支持键盘和移动端方向按钮。
+- [x] 支持 Game Over。
+
+### T72 Builder Preview
+
+- [x] 生成结果默认展示可操作 Preview。
+- [x] 保留 Build details、日志、保存、历史和导出。
+- [x] 明确标注本地 Mock 模板生成。
+
+### T73 Fallback and Tests
+
+- [x] 未识别 Prompt 使用明确 generic fallback。
+- [x] 覆盖分类、2048、Todo、动态日志、持久化和 E2E。
+
+### T74 Documentation
+
+- [x] 更新 API Schema、OpenAPI 和验证报告。
 
 ## Phase 7 通用 Skill 提取
 

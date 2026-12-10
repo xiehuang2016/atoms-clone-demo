@@ -22,10 +22,34 @@ export type AgentLogEntry = {
   createdAt: string
 }
 
+export type GeneratedAppKind = 'todo' | 'game-2048' | 'generic-landing'
+
+export type GeneratedAppFeature = {
+  id: string
+  label: string
+  description: string
+}
+
+export type GeneratedAppSpec = {
+  kind: GeneratedAppKind
+  title: string
+  subtitle: string
+  confidence: number
+  features: GeneratedAppFeature[]
+  theme: {
+    mode: 'light' | 'dark'
+    accent: string
+    background: string
+    surface: string
+    text: string
+  }
+}
+
 export type ProjectResult = {
   summary: string
   sections: Array<{ id: string; title: string; description: string }>
   techStack: string[]
+  app?: GeneratedAppSpec
 }
 
 export type Project = {

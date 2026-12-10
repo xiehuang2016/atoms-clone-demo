@@ -86,8 +86,10 @@ test('Builder covers project type, build mode and generated execution records', 
 
   await page.getByRole('button', { name: 'Submit task' }).click()
   await expect(page.getByText('Status: generated')).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByText(/7 execution records$/)).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Generated result' })).toBeVisible()
+  await expect(page.getByTestId('generated-app-preview')).toBeVisible()
+  await page.getByRole('tab', { name: 'Build details' }).click()
+  await expect(page.getByText(/4 execution records$/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Build details' })).toBeVisible()
   await expect(page.getByRole('progressbar', { name: 'Agent execution progress' })).toHaveAttribute(
     'aria-valuenow',
     '100',

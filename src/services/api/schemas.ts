@@ -87,6 +87,31 @@ export const agentLogEntrySchema: z.ZodType<AgentLogEntry> = z.object({
   createdAt: isoDateTimeSchema,
 })
 
+export const generatedAppKindSchema = z.enum(['todo', 'game-2048', 'generic-landing'])
+
+export const generatedAppFeatureSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  description: z.string().min(1),
+})
+
+export const generatedAppThemeSchema = z.object({
+  mode: z.enum(['light', 'dark']),
+  accent: z.string().regex(/^#[0-9a-f]{6}$/i),
+  background: z.string().regex(/^#[0-9a-f]{6}$/i),
+  surface: z.string().regex(/^#[0-9a-f]{6}$/i),
+  text: z.string().regex(/^#[0-9a-f]{6}$/i),
+})
+
+export const generatedAppSpecSchema = z.object({
+  kind: generatedAppKindSchema,
+  title: z.string().min(1),
+  subtitle: z.string().min(1),
+  confidence: z.number().min(0).max(1),
+  features: z.array(generatedAppFeatureSchema),
+  theme: generatedAppThemeSchema,
+})
+
 export const projectResultSchema: z.ZodType<ProjectResult> = z.object({
   summary: z.string(),
   sections: z.array(
@@ -97,6 +122,7 @@ export const projectResultSchema: z.ZodType<ProjectResult> = z.object({
     }),
   ),
   techStack: z.array(z.string()),
+  app: generatedAppSpecSchema.optional(),
 })
 
 export const projectSchema: z.ZodType<Project> = z.object({

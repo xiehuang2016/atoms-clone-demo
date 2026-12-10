@@ -137,13 +137,17 @@ describe('typed API services and MSW contract', () => {
     if (completed.code !== 'SUCCESS') throw new Error(completed.message)
     expect(completed.data.status).toBe('generated')
     expect(completed.data.progress).toBe(100)
-    expect(completed.data.executions).toHaveLength(7)
+    expect(completed.data.executions).toHaveLength(4)
 
     const project = await projectsApi.get(createdProject.data.id)
     expect(project.code).toBe('SUCCESS')
     if (project.code !== 'SUCCESS') throw new Error(project.message)
     expect(project.data.status).toBe('generated')
     expect(project.data.result).not.toBeNull()
+    expect(project.data.result?.app).toMatchObject({
+      kind: 'generic-landing',
+      title: 'Workspace launch',
+    })
 
     const history = await historyApi.listByProject(createdProject.data.id)
     expect(history.code).toBe('SUCCESS')

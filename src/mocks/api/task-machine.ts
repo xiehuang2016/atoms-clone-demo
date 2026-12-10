@@ -1,12 +1,8 @@
 import type { AgentExecutionRecord, MockDatabaseState, ProjectHistoryEntry, Task } from '../../types/api'
 import type { AgentLogEntry, Project, ProjectResult } from '../../types/builder'
-import { createGeneratedResult } from './fixtures'
-import { getTaskStageFixtures } from './fixtures'
+import { buildGenerationBlueprint, type GenerationBlueprint } from './generation-blueprint'
 
 export const TASK_STAGE_INTERVAL_MS = 600
-export const TASK_COMPLETION_MS = TASK_STAGE_INTERVAL_MS * 6
-
-const taskStages = getTaskStageFixtures()
 
 function createId(prefix: string): string {
   const randomId =
@@ -16,19 +12,30 @@ function createId(prefix: string): string {
   return `${prefix}-${randomId}`
 }
 
-function buildExecutionRecords(task: Task, nowMs: number): AgentExecutionRecord[] {
+function blueprintForProject(project: Project): GenerationBlueprint {
+  return buildGenerationBlueprint(project)
+}
+
+export function taskCompletionMs(project: Project): number {
+  return Math.max(0, blueprintForProject(project).events.length - 1) * TASK_STAGE_INTERVAL_MS
+}
+
+function buildExecutionRecords(task: Task, project: Project, nowMs: number): AgentExecutionRecord[] {
   const startedAt = Date.parse(task.startedAt)
   const elapsedMs = Math.max(0, nowMs - startedAt)
-  const visibleStageCount = Math.min(6, Math.floor(elapsedMs / TASK_STAGE_INTERVAL_MS))
+  const blueprint = blueprintForProject(project)
+  const completedEventCount = Math.floor(elapsedMs / TASK_STAGE_INTERVAL_MS) + 1
+  const visibleEvents = blueprint.events.slice(0, Math.min(blueprint.events.length, completedEventCount))
+  const lastEventIndex = Math.max(1, blueprint.events.length - 1)
 
-  return taskStages.slice(0, visibleStageCount + 1).map((stage, index) => ({
+  return visibleEvents.map((event, index) => ({
     id: `${task.id}-execution-${index + 1}`,
     taskId: task.id,
     projectId: task.projectId,
-    agentId: stage.agentId,
-    stage: stage.stage,
-    message: stage.message,
-    progress: stage.progress,
+    agentId: event.agentId,
+    stage: event.stage,
+    message: event.message,
+    progress: Math.round((index / lastEventIndex) * 100),
     createdAt: new Date(startedAt + index * TASK_STAGE_INTERVAL_MS).toISOString(),
   }))
 }
@@ -60,7 +67,14 @@ function addHistory(
 }
 
 function resultForProject(project: Project): ProjectResult {
-  return project.result ?? createGeneratedResult(project.name)
+  const blueprint = blueprintForProject(project)
+
+  return {
+    summary: blueprint.summary,
+    sections: blueprint.sections,
+    techStack: blueprint.techStack,
+    app: blueprint.app,
+  }
 }
 
 export function advanceTask(state: MockDatabaseState, taskId: string, nowMs = Date.now()): Task {
@@ -73,9 +87,18 @@ export function advanceTask(state: MockDatabaseState, taskId: string, nowMs = Da
     return task
   }
 
+  const project = state.projects.find((item) => item.id === task.projectId)
+  if (!project) {
+    throw new Error(`Project ${task.projectId} was not found.`)
+  }
+
   const previousStage = task.stage
-  const executions = buildExecutionRecords(task, nowMs)
-  const latestExecution = executions.at(-1) ?? taskStages[0]
+  const executions = buildExecutionRecords(task, project, nowMs)
+  const latestExecution = executions.at(-1)
+  if (!latestExecution) {
+    throw new Error(`Task ${task.id} did not produce an execution record.`)
+  }
+
   const completed = latestExecution.stage === 'generated'
   const startedAt = Date.parse(task.startedAt)
   const visibleDuration = (executions.length - 1) * TASK_STAGE_INTERVAL_MS
@@ -84,16 +107,11 @@ export function advanceTask(state: MockDatabaseState, taskId: string, nowMs = Da
   task.status = completed ? 'generated' : 'running'
   task.stage = latestExecution.stage
   task.progress = latestExecution.progress
-  task.completedAt = completed ? new Date(startedAt + TASK_COMPLETION_MS).toISOString() : null
+  task.completedAt = completed ? new Date(startedAt + taskCompletionMs(project)).toISOString() : null
   task.updatedAt = updatedAt
   task.executions = executions
 
   state.executions = [...state.executions.filter((execution) => execution.taskId !== task.id), ...executions]
-
-  const project = state.projects.find((item) => item.id === task.projectId)
-  if (!project) {
-    throw new Error(`Project ${task.projectId} was not found.`)
-  }
 
   project.status = completed ? 'generated' : 'running'
   project.logs = toProjectLogs(executions)
