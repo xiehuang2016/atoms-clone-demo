@@ -34,6 +34,7 @@ function BuilderPage() {
             agentsLoading={builder.agentsLoading}
             agentsError={builder.agentsError}
             fieldErrors={builder.fieldErrors}
+            isRevision={Boolean(builder.project)}
             isSubmitting={builder.isSubmitting}
             onFormField={builder.setFormField}
             onToggleAgent={builder.toggleAgent}

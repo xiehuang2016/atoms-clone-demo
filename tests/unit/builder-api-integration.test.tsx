@@ -193,4 +193,46 @@ describe('Builder API integration', () => {
     expect(screen.getByText('Generated from the Task API.')).toBeInTheDocument()
     expect(screen.getByText('The task completed through the API.')).toBeInTheDocument()
   })
+
+  it('saves the current form and creates a revision under the same project id', async () => {
+    apiMocks.tasksListByProject.mockResolvedValue(success([generatedTask]))
+    const updatedProject: Project = {
+      ...project,
+      name: 'Revised API project',
+      prompt: 'Add category filters to the API-driven project without losing saved records.',
+    }
+    apiMocks.projectsUpdate.mockResolvedValue(success(updatedProject))
+
+    render(
+      <MemoryRouter initialEntries={['/builder?project=project-api']}>
+        <BuilderPage />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('button', { name: 'Generate revision' })).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Project name'), {
+      target: { value: 'Revised API project' },
+    })
+    fireEvent.change(screen.getByLabelText('Prompt'), {
+      target: { value: 'Add category filters to the API-driven project without losing saved records.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Save project' }))
+
+    await waitFor(() => {
+      expect(apiMocks.projectsUpdate).toHaveBeenCalledWith(
+        'project-api',
+        expect.objectContaining({
+          name: 'Revised API project',
+          prompt: expect.stringContaining('category filters'),
+        }),
+      )
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Generate revision' }))
+    await waitFor(() => {
+      expect(apiMocks.projectsUpdate).toHaveBeenCalledTimes(2)
+      expect(apiMocks.projectsCreate).not.toHaveBeenCalled()
+      expect(apiMocks.tasksCreate).toHaveBeenCalledWith('project-api')
+    })
+  })
 })

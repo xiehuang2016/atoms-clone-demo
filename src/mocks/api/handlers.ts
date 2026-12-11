@@ -6,6 +6,7 @@ import { loadMockDatabase, resetMockDatabase, saveMockDatabase, updateMockDataba
 import { AGENT_FIXTURES, createMockId } from './fixtures'
 import { failureResponse, readJsonBody, runHandler, successResponse } from './http'
 import { advanceTask } from './task-machine'
+import { buildGenerationBlueprint } from './generation-blueprint'
 
 function apiRoute(path: string): string {
   return mockApiPath(path)
@@ -106,6 +107,15 @@ export const handlers = [
       }
 
       Object.assign(project, parsed.data, { updatedAt: nowIso() })
+      if (project.result) {
+        const blueprint = buildGenerationBlueprint(project)
+        project.result = {
+          summary: blueprint.summary,
+          sections: blueprint.sections,
+          techStack: blueprint.techStack,
+          app: blueprint.app,
+        }
+      }
       appendHistory(state, project.id, 'saved', 'Project details were saved.')
       saveMockDatabase(state)
       return successResponse(project)

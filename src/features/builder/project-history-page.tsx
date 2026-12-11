@@ -7,6 +7,7 @@ import { demoApi, projectsApi } from '../../services/api'
 import type { Project } from '../../types/builder'
 import { downloadJson } from './download-json'
 import ProjectHistoryList from './components/project-history-list'
+import { removeExpensePreviewState } from './preview/expense-persistence'
 import { removeTodoPreviewState } from './preview/todo-persistence'
 import { waitForApiRuntime } from './wait-for-api-runtime'
 
@@ -70,6 +71,7 @@ function ProjectHistoryPage() {
 
     if (response.code === 'SUCCESS') {
       removeTodoPreviewState(project.id)
+      removeExpensePreviewState(project.id)
       setProjects((current) => current.filter((item) => item.id !== project.id))
     } else {
       setDeleteError(response.message)

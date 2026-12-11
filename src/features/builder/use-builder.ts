@@ -258,6 +258,7 @@ export function useBuilder() {
     }
 
     const projectInput: ProjectInput = parsed.data
+    const revisionProject = hasOwnSession ? useBuilderStore.getState().project : importedProject
     stopPolling()
     const session = pollSessionRef.current
     setHasOwnSession(true)
@@ -273,7 +274,9 @@ export function useBuilder() {
     })
 
     async function createAndRunTask() {
-      const projectResponse = await projectsApi.create(projectInput)
+      const projectResponse = revisionProject
+        ? await projectsApi.update(revisionProject.id, projectInput)
+        : await projectsApi.create(projectInput)
       if (pollSessionRef.current !== session) return
 
       if (projectResponse.code !== 'SUCCESS') {
@@ -319,9 +322,22 @@ export function useBuilder() {
     const current = hasOwnSession ? useBuilderStore.getState().project : importedProject
     const currentTask = hasOwnSession ? useBuilderStore.getState().task : importedTask
     if (!current) return
+    const parsed = projectInputSchema.safeParse(form)
+    if (!parsed.success) {
+      const errors: Record<string, string> = {}
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0]
+        if (typeof key === 'string' && !errors[key]) {
+          errors[key] = issue.message
+        }
+      }
+      setFieldErrors(errors)
+      useBuilderStore.setState({ error: 'Please fix the highlighted fields.' })
+      return
+    }
 
     void (async () => {
-      const response = await projectsApi.update(current.id, projectToInput(current))
+      const response = await projectsApi.update(current.id, parsed.data)
       if (response.code === 'SUCCESS') {
         setHasOwnSession(true)
         useBuilderStore.setState({

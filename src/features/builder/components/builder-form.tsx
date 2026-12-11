@@ -8,6 +8,7 @@ type BuilderFormProps = {
   agentsLoading: boolean
   agentsError: string | null
   fieldErrors: Record<string, string>
+  isRevision: boolean
   isSubmitting: boolean
   onFormField: <TField extends keyof ProjectInput>(field: TField, value: ProjectInput[TField]) => void
   onToggleAgent: (agentId: string) => void
@@ -21,6 +22,7 @@ function BuilderForm({
   agentsLoading,
   agentsError,
   fieldErrors,
+  isRevision,
   isSubmitting,
   onFormField,
   onToggleAgent,
@@ -197,7 +199,7 @@ function BuilderForm({
         className="mt-7 w-full"
         disabled={isSubmitting || agentsLoading || Boolean(agentsError)}
       >
-        {isSubmitting ? 'Running…' : 'Submit task'}
+        {isSubmitting ? 'Running…' : isRevision ? 'Generate revision' : 'Submit task'}
       </Button>
     </form>
   )

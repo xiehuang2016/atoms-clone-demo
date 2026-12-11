@@ -10,6 +10,35 @@
 
 ## Interactive App Generation
 
+### T75 Builder Continuation
+
+- [x] `Save project` 使用当前表单值。
+- [x] 已保存项目显示 `Generate revision`。
+- [x] 续改更新原项目并复用 Project ID。
+- [x] 续改保留原 Task、History 和预览数据。
+
+### T76 Expense Report Runtime
+
+- [x] 识别报销清单 Prompt 并生成 `expense-report` AppSpec。
+- [x] 支持说明、分类、金额和记录列表。
+- [x] 支持全部合计与分类筛选合计。
+- [x] 按 Project ID 持久化并刷新恢复。
+- [x] 删除项目时清理报销数据。
+
+### T77 Model Boundary
+
+- [ ] 定义真实模型代理的 Base URL 与统一响应边界。
+- [ ] 模型密钥只从服务端环境变量读取。
+- [ ] 无后端配置时保持明确错误。
+- [ ] 不执行模型生成的任意 JavaScript。
+
+### T78 Acceptance
+
+- [x] 增加报销清单单元和组件测试。
+- [x] 增加续改完整 E2E。
+- [x] 执行 `pnpm verify`。
+- [x] 执行关键路径 Playwright。
+
 ### T69 Generation Blueprint
 
 - [x] 建立 Prompt Analyzer 和 `GeneratedAppSpec`。

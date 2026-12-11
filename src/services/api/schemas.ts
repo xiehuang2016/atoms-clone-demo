@@ -87,7 +87,7 @@ export const agentLogEntrySchema: z.ZodType<AgentLogEntry> = z.object({
   createdAt: isoDateTimeSchema,
 })
 
-export const generatedAppKindSchema = z.enum(['todo', 'game-2048', 'generic-landing'])
+export const generatedAppKindSchema = z.enum(['todo', 'expense-report', 'game-2048', 'generic-landing'])
 
 export const generatedAppFeatureSchema = z.object({
   id: z.string().min(1),

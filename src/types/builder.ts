@@ -22,7 +22,7 @@ export type AgentLogEntry = {
   createdAt: string
 }
 
-export type GeneratedAppKind = 'todo' | 'game-2048' | 'generic-landing'
+export type GeneratedAppKind = 'todo' | 'expense-report' | 'game-2048' | 'generic-landing'
 
 export type GeneratedAppFeature = {
   id: string

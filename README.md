@@ -18,6 +18,8 @@
 - 英文首页、导航、Pricing、FAQ、案例与响应式 Footer。
 - AI Agents、Use Cases 和核心 Use Case 详情页。
 - AI Builder 表单、Mock Agent 执行、进度、日志和生成结果。
+- 已保存项目内续改，复用 Project ID 并保留原生成数据。
+- Todo、2048 和带分类、合计、筛选的报销清单本地运行时。
 - 项目历史、详情、重新打开、删除和 JSON 导出。
 - Mock/Real API 切换和明确的数据来源展示。
 - LocalStorage 版本化持久化与损坏恢复。

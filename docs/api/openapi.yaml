@@ -619,7 +619,7 @@ components:
       properties:
         kind:
           type: string
-          enum: [todo, game-2048, generic-landing]
+          enum: [todo, expense-report, game-2048, generic-landing]
         title:
           type: string
           minLength: 1

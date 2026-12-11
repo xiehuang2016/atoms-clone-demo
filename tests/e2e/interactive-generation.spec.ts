@@ -85,6 +85,77 @@ test('2048 prompt generates a keyboard-playable game with score and restart', as
   await expect(page.getByTestId('game-2048-score')).toHaveText('0')
 })
 
+test('expense report revisions keep records and recalculate filtered totals', async ({ page }) => {
+  await submitBuilderProject(page, {
+    name: 'Interview expense report',
+    prompt:
+      'Create an expense report app with expense categories and a visible total. Keep records after refresh.',
+  })
+
+  await page.getByLabel('Description').fill('Client lunch')
+  await page.getByLabel('Category').selectOption('Meals')
+  await page.getByLabel('Amount').fill('12.50')
+  await page.getByRole('button', { name: 'Add expense' }).click()
+
+  await page.getByLabel('Description').fill('Rail ticket')
+  await page.getByLabel('Category').selectOption('Travel')
+  await page.getByLabel('Amount').fill('30.25')
+  await page.getByRole('button', { name: 'Add expense' }).click()
+
+  await expect(page.getByTestId('expense-report-total')).toHaveText('$42.75')
+  await expect(page.getByText('Client lunch')).toBeVisible()
+  await expect(page.getByText('Rail ticket')).toBeVisible()
+
+  await page.getByLabel('Project name').fill('Interview expense report saved')
+  await page.getByRole('button', { name: 'Save project' }).click()
+  await expect(page.getByText(/^Project saved at/)).toBeVisible()
+  await expect(
+    page
+      .getByTestId('generated-app-preview')
+      .getByRole('heading', { name: 'Interview expense report saved' }),
+  ).toBeVisible()
+
+  await page.goto('/atoms-clone-demo/builder/history')
+  const savedCard = page.locator('li').filter({ hasText: 'Interview expense report saved' })
+  await expect(savedCard).toBeVisible()
+  await savedCard.getByRole('link', { name: 'Open Interview expense report saved in builder' }).click()
+  await expect(page.getByRole('button', { name: 'Generate revision' })).toBeVisible()
+
+  const projectUrl = page.url()
+  await page.getByLabel('Project name').fill('Interview expense report revised')
+  await page
+    .getByLabel('Prompt')
+    .fill(
+      'Add a category filter to the expense report. When the category changes, recalculate the visible total. Keep records after refresh.',
+    )
+  await page.getByRole('button', { name: 'Generate revision' }).click()
+  await expect(page.getByText('Status: generated')).toBeVisible({ timeout: 15_000 })
+  expect(page.url()).toBe(projectUrl)
+
+  await expect(page.getByRole('button', { name: 'Meals' })).toBeVisible()
+  await page.getByRole('button', { name: 'Travel' }).click()
+  await expect(page.getByTestId('expense-report-total')).toHaveText('$30.25')
+  await expect(page.getByText('Rail ticket')).toBeVisible()
+  await expect(page.getByText('Client lunch')).not.toBeVisible()
+
+  await page.getByRole('button', { name: 'Meals' }).click()
+  await expect(page.getByTestId('expense-report-total')).toHaveText('$12.50')
+  await expect(page.getByText('Client lunch')).toBeVisible()
+
+  await page.getByRole('button', { name: 'All' }).click()
+  await expect(page.getByTestId('expense-report-total')).toHaveText('$42.75')
+  await page.reload()
+  await expect(page.getByText('Status: generated')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Client lunch')).toBeVisible()
+  await expect(page.getByText('Rail ticket')).toBeVisible()
+  await expect(page.getByTestId('expense-report-total')).toHaveText('$42.75')
+
+  await page.goto('/atoms-clone-demo/builder/history')
+  await expect(
+    page.getByRole('heading', { name: 'Interview expense report revised', exact: true }),
+  ).toHaveCount(1)
+})
+
 test('unmatched prompts state the template limitation instead of claiming a custom app', async ({ page }) => {
   await submitBuilderProject(page, {
     name: 'Repair service landing',

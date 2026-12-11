@@ -1,4 +1,5 @@
 import type { GeneratedAppSpec } from '../../../types/builder'
+import ExpenseReportPreview from './expense-report-preview'
 import Game2048Preview from './game-2048-preview'
 import GenericPreview from './generic-preview'
 import TodoPreview from './todo-preview'
@@ -13,6 +14,8 @@ function GeneratedAppPreview({ app, projectId }: GeneratedAppPreviewProps) {
   const content =
     app.kind === 'todo' ? (
       <TodoPreview key={projectId} app={app} projectId={projectId} />
+    ) : app.kind === 'expense-report' ? (
+      <ExpenseReportPreview key={projectId} app={app} projectId={projectId} />
     ) : app.kind === 'game-2048' ? (
       <Game2048Preview key={projectId} app={app} projectId={projectId} />
     ) : (

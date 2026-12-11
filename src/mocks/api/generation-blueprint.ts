@@ -29,6 +29,10 @@ function classifyKind(prompt: string): { kind: GeneratedAppKind; confidence: num
     return { kind: 'game-2048', confidence: 0.99 }
   }
 
+  if (/\bexpense report\b|\breimbursement\b|\bexpense tracker\b|报销|费用清单/.test(normalized)) {
+    return { kind: 'expense-report', confidence: 0.98 }
+  }
+
   if (
     /\b(todo|to-do|task list|task manager|checklist|kanban)\b|mark .* complete|待办|任务清单|任务管理|清单应用/.test(
       normalized,
@@ -40,7 +44,7 @@ function classifyKind(prompt: string): { kind: GeneratedAppKind; confidence: num
   return { kind: 'generic-landing', confidence: 0.42 }
 }
 
-function createFeatures(kind: GeneratedAppKind): GeneratedAppFeature[] {
+function createFeatures(input: GenerationInput, kind: GeneratedAppKind): GeneratedAppFeature[] {
   if (kind === 'game-2048') {
     return [
       {
@@ -91,6 +95,42 @@ function createFeatures(kind: GeneratedAppKind): GeneratedAppFeature[] {
     ]
   }
 
+  if (kind === 'expense-report') {
+    const features: GeneratedAppFeature[] = [
+      {
+        id: 'add-entry',
+        label: 'Expense entries',
+        description: 'Record a description, category and amount.',
+      },
+      {
+        id: 'category',
+        label: 'Categories',
+        description: 'Organize spending into clear reporting groups.',
+      },
+      {
+        id: 'total',
+        label: 'Running total',
+        description: 'Keep the current expense total visible.',
+      },
+    ]
+
+    if (/\bfilters?\b|分类筛选|筛选/.test(input.prompt.toLowerCase())) {
+      features.push({
+        id: 'filter',
+        label: 'Category filter',
+        description: 'Filter entries and recalculate the visible total.',
+      })
+    }
+
+    features.push({
+      id: 'persist',
+      label: 'Keep records',
+      description: 'Restore submitted expenses after a page refresh.',
+    })
+
+    return features
+  }
+
   return [
     {
       id: 'concept',
@@ -117,7 +157,7 @@ function truncate(value: string, length = 150): string {
 
 function createApp(input: GenerationInput): GeneratedAppSpec {
   const classification = classifyKind(input.prompt)
-  const features = createFeatures(classification.kind)
+  const features = createFeatures(input, classification.kind)
 
   if (classification.kind === 'game-2048') {
     return {
@@ -151,6 +191,22 @@ function createApp(input: GenerationInput): GeneratedAppSpec {
     }
   }
 
+  if (classification.kind === 'expense-report') {
+    return {
+      ...classification,
+      title: input.name || 'Expense report',
+      subtitle: 'Record spending by category and keep the total visible.',
+      features,
+      theme: {
+        mode: 'light',
+        accent: '#15803d',
+        background: '#f5faf6',
+        surface: '#ffffff',
+        text: '#17351f',
+      },
+    }
+  }
+
   return {
     ...classification,
     title: input.name || 'New product concept',
@@ -169,6 +225,7 @@ function createApp(input: GenerationInput): GeneratedAppSpec {
 function appLabel(kind: GeneratedAppKind): string {
   if (kind === 'game-2048') return '2048 game'
   if (kind === 'todo') return 'todo app'
+  if (kind === 'expense-report') return 'expense report app'
   return 'interactive landing concept'
 }
 
@@ -313,6 +370,48 @@ export function buildGenerationBlueprint(input: GenerationInput): GenerationBlue
         },
       ],
       techStack: ['React state', 'Accessible forms', 'Filtered selectors', 'Local persistence'],
+      events: createEvents(input, app),
+    }
+  }
+
+  if (app.kind === 'expense-report') {
+    const hasFilter = app.features.some((feature) => feature.id === 'filter')
+
+    return {
+      app,
+      summary: hasFilter
+        ? 'Generated an expense report with categorized entries, a running total, category filtering and browser persistence.'
+        : 'Generated an expense report with categorized entries, a running total and browser persistence.',
+      sections: [
+        {
+          id: 'expense-entry',
+          title: 'Expense entry',
+          description: 'Capture a description, category and amount for each expense.',
+        },
+        {
+          id: 'expense-list',
+          title: 'Expense list',
+          description: 'Review recorded spending in one compact report.',
+        },
+        {
+          id: 'expense-total',
+          title: 'Running total',
+          description: 'Keep the current total visible as records change.',
+        },
+        {
+          id: 'expense-filter',
+          title: hasFilter ? 'Category filter' : 'Persistence',
+          description: hasFilter
+            ? 'Filter by category and recalculate the visible total.'
+            : 'Restore recorded expenses after a page refresh.',
+        },
+      ],
+      techStack: [
+        'React state',
+        'Categorized expense model',
+        'Computed totals',
+        hasFilter ? 'Filtered selectors' : 'Local persistence',
+      ],
       events: createEvents(input, app),
     }
   }

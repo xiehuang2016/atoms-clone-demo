@@ -73,6 +73,39 @@ describe('generation blueprint', () => {
     expect(blueprint.app.kind).toBe('todo')
   })
 
+  it('builds an expense report and enables filtering only in a revision that asks for it', () => {
+    const initial = buildGenerationBlueprint(
+      input('Create an expense report with categories and a visible total.', ['engineer-agent']),
+    )
+    const revised = buildGenerationBlueprint(
+      input(
+        'Add category filters to the expense report. Keep the records and recalculate totals when filtering.',
+        ['engineer-agent'],
+      ),
+    )
+
+    expect(initial.app).toMatchObject({
+      kind: 'expense-report',
+      title: 'Generated concept',
+    })
+    expect(initial.app.features.map((feature) => feature.id)).toEqual([
+      'add-entry',
+      'category',
+      'total',
+      'persist',
+    ])
+    expect(revised.app.features.map((feature) => feature.id)).toContain('filter')
+    expect(revised.summary).toContain('category filtering')
+  })
+
+  it('recognizes Chinese reimbursement briefs', () => {
+    const blueprint = buildGenerationBlueprint(
+      input('生成一个带分类和总额的报销清单，用户可以录入费用。', ['engineer-agent']),
+    )
+
+    expect(blueprint.app.kind).toBe('expense-report')
+  })
+
   it('uses an explicit generic fallback for unmatched prompts and validates as a result contract', () => {
     const blueprint = buildGenerationBlueprint(
       input('Create a focused launch page for a neighborhood repair service with clear contact details.', [
