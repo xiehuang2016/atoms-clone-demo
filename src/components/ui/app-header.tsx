@@ -154,7 +154,7 @@ function AppHeader() {
                 <button
                   type="button"
                   className="flex h-10 items-center gap-1 rounded-full px-4 text-sm font-medium text-white/80 transition-colors hover:text-white"
-                  onClick={() => setOpenDropdown(openDropdown === item.id ? null : item.id)}
+                  onClick={() => setOpenDropdown(item.id)}
                   ref={(node) => {
                     triggerRefs.current[item.id] = node
                   }}
