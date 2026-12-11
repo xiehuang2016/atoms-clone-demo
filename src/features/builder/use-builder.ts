@@ -28,6 +28,12 @@ function projectToInput(project: Project): ProjectInput {
   }
 }
 
+function upsertProject(projects: Project[], project: Project): Project[] {
+  return [project, ...projects.filter((item) => item.id !== project.id)].sort((left, right) =>
+    right.updatedAt.localeCompare(left.updatedAt),
+  )
+}
+
 function getPrefilledForm(searchParams: URLSearchParams): ProjectInput {
   const projectType = searchParams.get('type') === 'app' ? 'app' : 'web'
   const buildMode = searchParams.get('mode') === 'production' ? 'production' : 'prototype'
@@ -66,6 +72,9 @@ export function useBuilder() {
   const [agents, setAgents] = useState<Agent[]>([])
   const [agentsLoading, setAgentsLoading] = useState(true)
   const [agentsError, setAgentsError] = useState<string | null>(null)
+  const [historyProjects, setHistoryProjects] = useState<Project[]>([])
+  const [historyLoading, setHistoryLoading] = useState(true)
+  const [historyError, setHistoryError] = useState<string | null>(null)
   const [importedProject, setImportedProject] = useState<Project | null>(null)
   const [importedTask, setImportedTask] = useState<Task | null>(null)
   const [projectLoading, setProjectLoading] = useState(Boolean(requestedProjectId))
@@ -116,6 +125,30 @@ export function useBuilder() {
   }, [runtimeRevision])
 
   useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadHistoryProjects() {
+      setHistoryLoading(true)
+      setHistoryError(null)
+      await waitForApiRuntime(controller.signal)
+      if (controller.signal.aborted) return
+
+      const response = await projectsApi.list(controller.signal)
+      if (controller.signal.aborted) return
+
+      if (response.code === 'SUCCESS') {
+        setHistoryProjects(response.data)
+      } else {
+        setHistoryError(response.message)
+      }
+      setHistoryLoading(false)
+    }
+
+    void loadHistoryProjects()
+    return () => controller.abort()
+  }, [runtimeRevision])
+
+  useEffect(() => {
     if (!requestedProjectId) {
       setProjectLoading(false)
       setProjectLoadError(null)
@@ -142,6 +175,7 @@ export function useBuilder() {
       }
 
       setImportedProject(projectResponse.data)
+      setHistoryProjects((current) => upsertProject(current, projectResponse.data))
       setForm(projectToInput(projectResponse.data))
 
       const taskResponse = await tasksApi.listByProject(projectResponse.data.id, controller.signal)
@@ -228,6 +262,9 @@ export function useBuilder() {
         error: projectResponse.code === 'SUCCESS' ? null : responseError(projectResponse),
         isSubmitting: !terminal,
       }))
+      if (projectResponse.code === 'SUCCESS') {
+        setHistoryProjects((current) => upsertProject(current, projectResponse.data))
+      }
 
       if (!terminal) {
         pollTimerRef.current = setTimeout(() => {
@@ -289,6 +326,7 @@ export function useBuilder() {
       }
 
       const project = projectResponse.data
+      setHistoryProjects((current) => upsertProject(current, project))
       useBuilderStore.setState({ project })
 
       const taskResponse = await tasksApi.create(project.id)
@@ -345,6 +383,7 @@ export function useBuilder() {
           task: currentTask,
           error: null,
         })
+        setHistoryProjects((current) => upsertProject(current, response.data))
         setSavedAt(new Date().toLocaleTimeString())
       } else {
         useBuilderStore.setState({ error: response.message })
@@ -395,6 +434,9 @@ export function useBuilder() {
     agents,
     agentsLoading,
     agentsError,
+    historyProjects,
+    historyLoading,
+    historyError,
     isExporting,
     projectLoading,
     setFormField,

@@ -78,6 +78,19 @@ ProjectInput
 - Mock 与 Real 使用同一响应契约。
 - 没有后端配置时保持明确的 Real 模式错误，不回退到 Mock。
 
+## Builder 历史区块
+
+Builder 工作台增加独立的 Recent project history 区块：
+
+- 通过 Project API 加载最近项目，按 `updatedAt` 倒序展示。
+- 最多展示 4 个项目，避免挤压 Builder 主操作区。
+- 每项显示项目名称、状态、更新时间、项目类型和截断后的 Prompt。
+- 每项提供 `View details`，跳转到 `/builder/history/:projectId`。
+- 区块提供 `View all history`，跳转到 `/builder/history`。
+- 新建、续改、保存和 Task 完成后，当前列表同步更新。
+- 加载中、空数据和加载失败均有明确状态。
+- 桌面与 390px 移动视口不产生横向溢出。
+
 ## 验收场景
 
 1. 从空白项目生成带分类和总额的报销清单。
@@ -89,6 +102,7 @@ ProjectInput
 7. 刷新页面后两笔记录仍存在。
 8. 标题修改后重新打开历史项目显示新标题。
 9. Todo、2048、通用 fallback 和现有 API 契约不回退。
+10. Builder 可直接看到最近历史项目，并能进入详情或完整历史页。
 
 ## 测试
 

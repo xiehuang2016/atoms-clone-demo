@@ -39,6 +39,14 @@
 - [x] 执行 `pnpm verify`。
 - [x] 执行关键路径 Playwright。
 
+### T79 Builder History Preview
+
+- [x] Builder 增加 Recent project history 区块。
+- [x] 展示最近项目、状态、更新时间和 Prompt。
+- [x] 每项提供详情链接，并支持进入完整历史页。
+- [x] 新建、续改、保存和 Task 完成后自动同步列表。
+- [x] 覆盖加载、空、错误、桌面和移动端状态。
+
 ### T69 Generation Blueprint
 
 - [x] 建立 Prompt Analyzer 和 `GeneratedAppSpec`。

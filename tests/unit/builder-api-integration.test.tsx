@@ -132,6 +132,7 @@ describe('Builder API integration', () => {
     )
     apiMocks.tasksGet.mockResolvedValue(success(generatedTask))
     apiMocks.projectsGet.mockResolvedValue(success(project))
+    apiMocks.projectsList.mockResolvedValue(success([project]))
     apiMocks.projectsUpdate.mockResolvedValue(success(project))
   })
 
@@ -164,6 +165,11 @@ describe('Builder API integration', () => {
     expect(await screen.findByText('Status: generated')).toBeInTheDocument()
     expect(screen.getByText('Generated from the Task API.')).toBeInTheDocument()
     expect(screen.getByText('Task task-api · 1 execution record')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Recent project history' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'View details for API project' })).toHaveAttribute(
+      'href',
+      '/builder/history/project-api',
+    )
   })
 
   it('loads project details from Project, Task and History APIs', async () => {

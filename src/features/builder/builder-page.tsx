@@ -1,6 +1,7 @@
 import ApiModeControl from '../../components/ui/api-mode-control'
 import DemoDataControls from '../../components/ui/demo-data-controls'
 import BuilderForm from './components/builder-form'
+import BuilderHistoryPanel from './components/builder-history-panel'
 import BuilderRuntime from './components/builder-runtime'
 import { useBuilder } from './use-builder'
 
@@ -53,6 +54,13 @@ function BuilderPage() {
             onExportJson={builder.exportJson}
           />
         </div>
+
+        <BuilderHistoryPanel
+          projects={builder.historyProjects}
+          isLoading={builder.historyLoading}
+          error={builder.historyError}
+          currentProjectId={builder.project?.id}
+        />
       </div>
     </div>
   )

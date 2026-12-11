@@ -156,6 +156,40 @@ test('expense report revisions keep records and recalculate filtered totals', as
   ).toHaveCount(1)
 })
 
+test('builder history block links to recent project details and the full history page', async ({ page }) => {
+  await page.goto('/atoms-clone-demo/builder')
+  await expect(page.getByRole('heading', { name: 'Recent project history' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /View all history/i })).toHaveAttribute(
+    'href',
+    '/atoms-clone-demo/builder/history',
+  )
+
+  await page.getByLabel('Project name').fill('History block project')
+  await page
+    .getByLabel('Prompt')
+    .fill('Create an expense report with categories and a visible total. Keep records after refresh.')
+  await page.getByRole('button', { name: 'App', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Engineer' }).check()
+  await page.getByRole('button', { name: 'Submit task' }).click()
+  await expect(page.getByText('Status: generated')).toBeVisible({ timeout: 15_000 })
+
+  const historyItem = page
+    .getByRole('region', { name: 'Recent project history' })
+    .locator('li')
+    .filter({ hasText: 'History block project' })
+  await expect(historyItem).toBeVisible()
+  await expect(historyItem.getByText('Current')).toBeVisible()
+
+  await historyItem.getByRole('link', { name: 'View details for History block project' }).click()
+  await expect(page.getByRole('heading', { name: 'History block project', level: 1 })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Back to history' }).click()
+  await expect(page.getByRole('heading', { name: 'Project history', exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'History block project', exact: true, level: 2 }),
+  ).toBeVisible()
+})
+
 test('unmatched prompts state the template limitation instead of claiming a custom app', async ({ page }) => {
   await submitBuilderProject(page, {
     name: 'Repair service landing',
