@@ -47,6 +47,14 @@ test('public routes render and the primary CTA reaches Builder', async ({ page }
   await page.getByRole('link', { name: 'Start building', exact: true }).first().click()
   await expect(page).toHaveURL(/\/builder$/)
   await expect(page.getByRole('heading', { name: 'AI Application Builder workbench' })).toBeVisible()
+  await expect(page.getByText('Mock API · Local demo data')).toBeVisible()
+
+  // Builder 首次访问会启动 MSW；等待 Worker 接管后再连续跳转，避免导航被激活过程取消。
+  await page.evaluate(async () => {
+    if ('serviceWorker' in navigator) {
+      await navigator.serviceWorker.ready
+    }
+  })
 
   for (const route of [
     '/atoms-clone-demo/ai-agents',
@@ -55,14 +63,19 @@ test('public routes render and the primary CTA reaches Builder', async ({ page }
     '/atoms-clone-demo/usecases/ai-website-builder',
     '/atoms-clone-demo/builder/history',
   ]) {
-    await page.goto(route)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    // 每个直接路径使用独立页面，避免同一帧内残留导航与 MSW 接管相互打断。
+    const routePage = await page.context().newPage()
+    await routePage.goto(route)
+    await expect(routePage.getByRole('heading', { level: 1 })).toBeVisible()
+    await routePage.close()
   }
 
   expect(consoleErrors).toEqual([])
 
-  await page.goto('/atoms-clone-demo/missing-page')
-  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  const missingPage = await page.context().newPage()
+  await missingPage.goto('/atoms-clone-demo/missing-page')
+  await expect(missingPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await missingPage.close()
 })
 
 test('Builder covers project type, build mode and generated execution records', async ({ page }) => {
